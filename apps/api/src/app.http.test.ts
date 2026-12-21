@@ -166,12 +166,85 @@ describe("GET /api/v1/offers", () => {
     await addOffer(db, bankId, merchantId, { slug: "real-offer", isSample: false });
     const res = await request(offersApp).get("/api/v1/offers");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ offers: [] });
+    expect(res.body).toEqual({
+      offers: [],
+      total: 0,
+      limit: 50,
+      offset: 0,
+      unknownCards: [],
+    });
   });
 
   it("answers 200 with an empty list when there are no offers", async () => {
     const res = await request(offersApp).get("/api/v1/offers");
-    expect(res.body).toEqual({ offers: [] });
+    expect(res.body).toEqual({
+      offers: [],
+      total: 0,
+      limit: 50,
+      offset: 0,
+      unknownCards: [],
+    });
+  });
+
+  it("returns only the offers for the cards in ?cards=, each saying which card matched", async () => {
+    await seedSampleData(db, NOW);
+    const card = "sample-bank-1-sample-premium";
+    const res = await request(offersApp).get(`/api/v1/offers?cards=${card}`);
+    expect(res.status).toBe(200);
+    expect(offersResponseSchema.safeParse(res.body).success).toBe(true);
+    const slugs = res.body.offers.map((o: { slug: string }) => o.slug).sort();
+    expect(slugs).toEqual([
+      "sample-offer-pharmacy-card",
+      "sample-offer-restaurant-other",
+    ]);
+    for (const offer of res.body.offers) expect(offer.matchedCards).toEqual([card]);
+    expect(res.body.total).toBe(2);
+  });
+
+  it("reports a card that does not exist instead of failing", async () => {
+    await seedSampleData(db, NOW);
+    const res = await request(offersApp).get("/api/v1/offers?cards=ghost-card");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      offers: [],
+      total: 0,
+      limit: 50,
+      offset: 0,
+      unknownCards: ["ghost-card"],
+    });
+  });
+
+  it("pages the results: two pages together are the full list, with no overlap", async () => {
+    await seedSampleData(db, NOW);
+    const all = await request(offersApp).get("/api/v1/offers?limit=100");
+    const first = await request(offersApp).get("/api/v1/offers?limit=3&offset=0");
+    const second = await request(offersApp).get("/api/v1/offers?limit=3&offset=3");
+    const slugs = (res: { body: { offers: { slug: string }[] } }) =>
+      res.body.offers.map((o) => o.slug);
+    expect(first.body.total).toBe(5);
+    expect([...slugs(first), ...slugs(second)]).toEqual(slugs(all));
+    expect(first.body.offers).toHaveLength(3);
+    expect(second.body.offers).toHaveLength(2);
+  });
+
+  it.each([
+    ["limit=0", "limit"],
+    ["limit=101", "limit"],
+    ["limit=ten", "limit"],
+    ["offset=-1", "offset"],
+    ["cards=Bad%20Slug", "cards.0"],
+    ["cards=a-card,a-card", "cards"],
+    ["cards=a&cards=b", "cards"],
+  ])("answers ?%s with a 400 that names the field", async (query, field) => {
+    const res = await request(offersApp).get(`/api/v1/offers?${query}`);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("bad_request");
+    expect(Object.keys(res.body.error.details)).toContain(field);
+  });
+
+  it("does not echo what the caller typed in a 400", async () => {
+    const res = await request(offersApp).get("/api/v1/offers?limit=TYPED-BY-CALLER");
+    expect(JSON.stringify(res.body)).not.toContain("TYPED-BY-CALLER");
   });
 });
 

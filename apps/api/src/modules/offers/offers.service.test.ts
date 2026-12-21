@@ -18,6 +18,9 @@ import { createOffersService } from "./offers.service.js";
 const pool = createPool(parseEnv(process.env), pino({ level: "silent" }));
 const db = createDatabase(pool);
 
+// Every offer, first page: what the 1.3 tests ask for.
+const ALL = { cards: undefined, limit: 100, offset: 0 };
+
 // 16:00 on 21 December 2026 in Tbilisi (12:00 UTC). "Today" in these tests is 2026-12-21.
 const NOON = new Date("2026-12-21T12:00:00Z");
 
@@ -26,7 +29,7 @@ function serviceAt(moment: Date) {
 }
 
 async function slugsAt(moment: Date): Promise<string[]> {
-  const { offers } = await serviceAt(moment).listCurrentOffers();
+  const { offers } = await serviceAt(moment).listOffers(ALL);
   return offers.map((offer) => offer.slug);
 }
 
@@ -80,7 +83,7 @@ describe("which offers are current (real Postgres, injected clock)", () => {
       validFrom: "2026-01-01",
     });
 
-    const { offers } = await serviceAt(NOON).listCurrentOffers();
+    const { offers } = await serviceAt(NOON).listOffers(ALL);
 
     expect(offers.map((o) => [o.slug, o.endsOn])).toEqual([["open-ended", null]]);
   });
@@ -108,7 +111,7 @@ describe("the bank permission rule (ADR 0003)", () => {
     const { bankId, merchantId } = await basics({ dataPermission: "none" });
     await addOffer(db, bankId, merchantId, { slug: "fake", isSample: true });
 
-    const { offers } = await serviceAt(NOON).listCurrentOffers();
+    const { offers } = await serviceAt(NOON).listOffers(ALL);
 
     expect(offers.map((o) => [o.slug, o.isSample])).toEqual([["fake", true]]);
   });
@@ -123,7 +126,7 @@ describe("what each offer carries", () => {
     await addRule(db, offerId, { ruleType: "bank_cards" });
     await addRule(db, offerId, { ruleType: "network", network: "visa" });
 
-    const { offers } = await serviceAt(NOON).listCurrentOffers();
+    const { offers } = await serviceAt(NOON).listOffers(ALL);
 
     expect(offers[0]?.eligibility).toEqual([
       { type: "bank_cards" },
@@ -136,7 +139,7 @@ describe("what each offer carries", () => {
     const { bankId, merchantId } = await basics();
     await addOffer(db, bankId, merchantId, { slug: "no-rules" });
 
-    const { offers } = await serviceAt(NOON).listCurrentOffers();
+    const { offers } = await serviceAt(NOON).listOffers(ALL);
 
     expect(offers[0]?.eligibility).toEqual([]);
   });
@@ -150,7 +153,7 @@ describe("what each offer carries", () => {
       minSpendGel: "20.00",
     });
 
-    const [offer] = (await serviceAt(NOON).listCurrentOffers()).offers;
+    const [offer] = (await serviceAt(NOON).listOffers(ALL)).offers;
 
     expect(offer?.benefitValue).toBe(7.5);
     expect(offer?.maxBenefitGel).toBe(30);
@@ -161,7 +164,7 @@ describe("what each offer carries", () => {
     const { bankId, merchantId } = await basics();
     await addOffer(db, bankId, merchantId, { slug: "o" });
 
-    const [offer] = (await serviceAt(NOON).listCurrentOffers()).offers;
+    const [offer] = (await serviceAt(NOON).listOffers(ALL)).offers;
 
     expect(offer?.bank).toEqual({
       slug: "bank-a",
@@ -180,7 +183,7 @@ describe("what each offer carries", () => {
     const { bankId, merchantId } = await basics();
     await addOffer(db, bankId, merchantId, { slug: "o" });
 
-    const [offer] = (await serviceAt(NOON).listCurrentOffers()).offers;
+    const [offer] = (await serviceAt(NOON).listOffers(ALL)).offers;
 
     expect(Object.keys(offer ?? {}).sort()).toEqual([
       "bank",
@@ -193,6 +196,7 @@ describe("what each offer carries", () => {
       "endsOn",
       "isSample",
       "lastVerifiedAt",
+      "matchedCards",
       "maxBenefitGel",
       "merchant",
       "minSpendGel",
@@ -212,7 +216,7 @@ describe("what each offer carries", () => {
       lastVerifiedAt: new Date("2026-12-01T08:30:00Z"),
     });
 
-    const [offer] = (await serviceAt(NOON).listCurrentOffers()).offers;
+    const [offer] = (await serviceAt(NOON).listOffers(ALL)).offers;
 
     expect(offer?.sourceUrl).toBe("https://example.com/where-it-came-from");
     expect(offer?.lastVerifiedAt).toBe("2026-12-01T08:30:00.000Z");

@@ -195,6 +195,10 @@ export const offers = pgTable(
       sql`${table.validFrom} is null or ${table.validTo} is null or ${table.validTo} >= ${table.validFrom}`,
     ),
     check("offer_source_url_check", sql`${table.sourceUrl} ~ '^https?://'`),
+    // Matches the order of the offers list (ending soonest first, unknown end last, then slug):
+    // an ascending index already puts NULLs last in Postgres. A page can then be read straight
+    // from the index instead of sorting every offer.
+    index("offer_list_order_idx").on(table.validTo, table.slug),
     index("offer_bank_id_idx").on(table.bankId),
     index("offer_merchant_id_idx").on(table.merchantId),
   ],

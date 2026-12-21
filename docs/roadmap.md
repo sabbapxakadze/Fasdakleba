@@ -33,10 +33,10 @@ Goal: the data model and its rules work and are tested before any screen exists.
 - [x] **1.1** Drizzle and migrations; `bank` and `card_product` (permission status on the bank); fake sample seed, marked as sample; layered `banks` module; `GET /api/v1/banks` with cards nested; table reset between tests (2026-12-21, ADR 0004)
 - [x] **1.2** `category` and `merchant` tables, sample merchants, `GET /api/v1/categories` and `GET /api/v1/merchants?category=`; first input validation (`parseOrBadRequest`) and 404 for an unknown category (2026-12-21, ADR 0004). No logos until the lawyer answers.
 - [x] **1.3** `offer` and `offer_eligibility` (a specific card, all cards of the offer's bank, or one network of that bank); `source_url` and `last_verified_at` required; the expiry and bank-permission rules as pure tested functions with an injected clock (Tbilisi dates); `GET /api/v1/offers` returns the offers current today (2026-12-21, ADR 0004). Network-issued offers (no bank) are not modelled yet.
-- [ ] **1.4** `GET /api/v1/offers` filtered by the card products the app sends (`cards=`), with the matching rule (specific card, bank-wide, network) and `AppError` for bad input; language handling; pagination decided here. The server stores nothing per user.
+- [x] **1.4** `GET /api/v1/offers?cards=&limit=&offset=`: filtered by the card products the app sends, with the matching rule (specific card, bank-wide, network of that bank), paging with `total`, `matchedCards`, `unknownCards`, and `AppError` 400 for bad input. Filtering, ordering and paging run in SQL; measured at 2,000 and 20,000 offers (2026-12-21, ADR 0004). The server stores nothing per user.
 - Standing rule for every slice: contracts for every request and response, no duplicate hand-written types.
 
-Done when the API returns valid seed offers over HTTP, every rule has a test seen to fail when broken, and the contracts parse the responses.
+Done when the API returns valid seed offers over HTTP, every rule has a test seen to fail when broken, and the contracts parse the responses. **Phase 1 is complete (2026-12-21).** The merchants list is not paged yet (decide when real merchant volume is known).
 
 ## Phase 2 - App skeleton on the iPhone
 

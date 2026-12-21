@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cardNetworkSchema } from "./banks.js";
+import { slugSchema } from "./categories.js";
 
 /**
  * Only the benefit kinds we have a reason to believe exist. More (points, fixed amounts)
@@ -60,13 +61,66 @@ export const offerSchema = z.object({
   sourceUrl: z.url(),
   lastVerifiedAt: z.iso.datetime(),
   eligibility: z.array(eligibilitySchema),
+  // The slugs of the cards the caller sent that this offer applies to. Empty when the caller
+  // sent no `cards` (an empty list then means "not filtered", not "no match").
+  matchedCards: z.array(z.string().min(1)),
   isSample: z.boolean(),
 });
 
 export const offersResponseSchema = z.object({
   offers: z.array(offerSchema),
+  // How many offers match in total, before paging, so the app knows how many pages exist.
+  total: z.number().int().nonnegative(),
+  limit: z.number().int().positive(),
+  offset: z.number().int().nonnegative(),
+  // Card slugs the caller sent that do not exist (for example a saved card that was removed).
+  // They are ignored for matching and reported here instead of failing the whole request.
+  unknownCards: z.array(z.string().min(1)),
 });
+
+export const MAX_CARDS_PER_REQUEST = 50;
+export const DEFAULT_PAGE_SIZE = 50;
+export const MAX_PAGE_SIZE = 100;
+
+const wholeNumber = (min: number, max: number) =>
+  z
+    .string()
+    .regex(/^\d+$/, "Must be a whole number.")
+    .transform(Number)
+    .pipe(z.number().min(min).max(max));
+
+/**
+ * The query string of GET /api/v1/offers. `cards` is a comma-separated list of card product
+ * slugs, for example `?cards=sample-bank-1-sample-basic,sample-bank-2-sample-gold`.
+ * Unknown parameters are ignored. Defaults are filled in, so the service always gets
+ * concrete numbers.
+ */
+export const offersQuerySchema = z
+  .object({
+    cards: z
+      .string()
+      .transform((value) => value.split(","))
+      .pipe(
+        z
+          .array(slugSchema)
+          .min(1)
+          .max(MAX_CARDS_PER_REQUEST)
+          .refine(
+            (slugs) => new Set(slugs).size === slugs.length,
+            "List each card only once.",
+          ),
+      )
+      .optional(),
+    limit: wholeNumber(1, MAX_PAGE_SIZE).optional(),
+    offset: wholeNumber(0, 1_000_000).optional(),
+  })
+  .transform((query) => ({
+    cards: query.cards,
+    limit: query.limit ?? DEFAULT_PAGE_SIZE,
+    offset: query.offset ?? 0,
+  }));
 
 export type Eligibility = z.infer<typeof eligibilitySchema>;
 export type Offer = z.infer<typeof offerSchema>;
 export type OffersResponse = z.infer<typeof offersResponseSchema>;
+export type OffersQuery = z.infer<typeof offersQuerySchema>;

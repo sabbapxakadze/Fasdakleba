@@ -37,7 +37,7 @@ The owner sent short emails to TBC, Bank of Georgia and Liberty asking for permi
 
 ## Enforced in code
 
-Since slice 1.3 (2026-12-21) the API returns a real (non-sample) offer only when its bank's `data_permission` is `granted` (`isPublishable` in `apps/api/src/modules/offers/offer-rules.ts`, with tests). Every offer row must have a `source_url` and a `last_verified_at`, enforced by the database. Expired offers are never returned as current.
+Since slice 1.3 (2026-12-21) the API returns a real (non-sample) offer only when its bank's `data_permission` is `granted` (the `isPermitted` condition in `apps/api/src/modules/offers/offer-conditions.ts`, applied in the database query, with tests). Every offer row must have a `source_url` and a `last_verified_at`, enforced by the database. Expired offers are never returned as current.
 
 ## Open
 

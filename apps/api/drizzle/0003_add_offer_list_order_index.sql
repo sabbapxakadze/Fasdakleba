@@ -1,0 +1,1 @@
+CREATE INDEX "offer_list_order_idx" ON "offer" USING btree ("valid_to","slug");

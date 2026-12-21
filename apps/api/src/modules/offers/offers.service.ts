@@ -1,7 +1,13 @@
-import type { Eligibility, Offer, OffersResponse } from "@fasdakleba/contracts";
-import { cardNetworkSchema } from "@fasdakleba/contracts";
+import {
+  cardNetworkSchema,
+  type Eligibility,
+  type Offer,
+  type OffersQuery,
+  type OffersResponse,
+} from "@fasdakleba/contracts";
+import { matchingCardSlugs, type SelectedCard } from "./offer-matching.js";
+import { todayInTbilisi } from "./offer-rules.js";
 import type { OffersRepository } from "./offers.repository.js";
-import { getOfferStatus, isPublishable, todayInTbilisi } from "./offer-rules.js";
 
 type EligibilityRow = Awaited<
   ReturnType<OffersRepository["findEligibilityRows"]>
@@ -33,14 +39,44 @@ function toEligibility(row: EligibilityRow): Eligibility {
  */
 export function createOffersService(repository: OffersRepository, clock: () => Date) {
   return {
-    /** The offers that may be shown today: permitted, started and not yet ended. */
-    async listCurrentOffers(): Promise<OffersResponse> {
+    /**
+     * One page of the offers that may be shown today, optionally only those that apply to the
+     * caller's cards. The database picks the page (see offer-conditions.ts); this function
+     * resolves the cards, fetches the page's rules, and shapes the answer.
+     */
+    async listOffers(query: OffersQuery): Promise<OffersResponse> {
+      const { limit, offset } = query;
       const today = todayInTbilisi(clock());
-      const [offerRows, eligibilityRows] = await Promise.all([
-        repository.findOfferRows(),
-        repository.findEligibilityRows(),
+
+      // Resolve the caller's cards, in the order they were given. Unknown slugs are reported,
+      // not fatal: one stale saved card must not block everything else.
+      let cards: (SelectedCard & { id: string })[] | undefined;
+      let unknownCards: string[] = [];
+      if (query.cards) {
+        const found = await repository.findCardsBySlugs(query.cards);
+        const bySlug = new Map(found.map((card) => [card.slug, card]));
+        unknownCards = query.cards.filter((slug) => !bySlug.has(slug));
+        cards = query.cards.flatMap((slug) => {
+          const card = bySlug.get(slug);
+          return card
+            ? [{ ...card, network: cardNetworkSchema.parse(card.network) }]
+            : [];
+        });
+        // Asking about cards that do not exist matches nothing: no point querying offers.
+        if (cards.length === 0)
+          return { offers: [], total: 0, limit, offset, unknownCards };
+      }
+
+      const filter = { today, cardIds: cards?.map((card) => card.id) };
+      const [rows, total] = await Promise.all([
+        repository.findOfferPage(filter, { limit, offset }),
+        repository.countOffers(filter),
       ]);
 
+      const eligibilityRows =
+        rows.length > 0
+          ? await repository.findEligibilityRows(rows.map((row) => row.id))
+          : [];
       const rulesByOffer = new Map<string, Eligibility[]>();
       for (const row of eligibilityRows) {
         const list = rulesByOffer.get(row.offerId) ?? [];
@@ -48,14 +84,10 @@ export function createOffersService(repository: OffersRepository, clock: () => D
         rulesByOffer.set(row.offerId, list);
       }
 
-      const current: Offer[] = offerRows
-        .filter(
-          (row) =>
-            isPublishable(row, { dataPermission: row.bankDataPermission }) &&
-            getOfferStatus(row, today) === "active",
-        )
+      const offers: Offer[] = rows.map((row) => {
+        const eligibility = rulesByOffer.get(row.id) ?? [];
         // Fields are listed one by one so a column added later never reaches the client by accident.
-        .map((row) => ({
+        return {
           slug: row.slug,
           titleKa: row.titleKa,
           titleEn: row.titleEn,
@@ -77,11 +109,13 @@ export function createOffersService(repository: OffersRepository, clock: () => D
           endsOn: row.endsOn,
           sourceUrl: row.sourceUrl,
           lastVerifiedAt: row.lastVerifiedAt.toISOString(),
-          eligibility: rulesByOffer.get(row.id) ?? [],
+          eligibility,
+          matchedCards: cards ? matchingCardSlugs(eligibility, row.bankSlug, cards) : [],
           isSample: row.isSample,
-        }));
+        };
+      });
 
-      return { offers: current };
+      return { offers, total, limit, offset, unknownCards };
     },
   };
 }

@@ -16,13 +16,14 @@ Short version, written 2026-12-21 with slice 0.3. It records what is in place an
 | Network exposure of the API | Listens on 127.0.0.1 only by default; `HOST=0.0.0.0` is an explicit choice                                                                                                                                | `env.test.ts` (default)                                                              |
 | Database queries            | All queries go through Drizzle, which sends values as parameters, never pasted into SQL. The one place raw SQL text is built (`sqlList` in `schema.ts`) takes only our own constant lists, not user input | code reading; not penetration-tested                                                 |
 | Input from callers          | The one input so far (`?category=`) is checked against a Zod schema; a bad value is a 400 that names the field and never echoes the value                                                                 | `validate.test.ts`, `merchants.test.ts`, `app.http.test.ts`                          |
+| Work per request            | `cards` is capped at 50 and `limit` at 100, and paging is done in the database, so one request cannot ask for unbounded work or output                                                                    | `offers.test.ts` (contracts), `offers.filtering.test.ts`                             |
 | Unpermitted data            | A real offer of a bank without `data_permission = granted` is never returned; sample offers are labelled `isSample`                                                                                       | `offer-rules.test.ts`, `offers.service.test.ts`, `app.http.test.ts`                  |
 | Test data wipes             | The reset helper refuses to empty any database not ending in `_test`, a second guard behind the test setup                                                                                                | `test-helpers.test.ts`                                                               |
 | Information leak            | `X-Powered-By` is switched off                                                                                                                                                                            | `app.http.test.ts`                                                                   |
 
 ## Not done yet
 
-- No security headers (helmet), no rate limiting, no trust-proxy setting: they belong to the production slice (roadmap 7.1).
+- No rate limiting (one caller can still send many capped requests), no security headers (helmet), no trust-proxy setting: they belong to the production slice (roadmap 7.1).
 - No dependency audit has been run (`pnpm audit`). FlowDesc did one in its security pass.
 - No secret scanning of the git history.
 - No authentication: version 1 has no accounts and no write routes (ADR 0002). Before any write route exists, how an admin is protected needs its own ADR.

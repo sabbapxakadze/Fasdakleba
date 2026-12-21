@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eligibilitySchema, offerSchema } from "./offers.js";
+import { eligibilitySchema, offerSchema, offersQuerySchema } from "./offers.js";
 
 // Why these tests exist: the offer shape is what the app will render, so a date that is not a
 // plain calendar date, or an eligibility rule that is missing its target, must be rejected
@@ -46,6 +46,7 @@ describe("offerSchema", () => {
     sourceUrl: "https://example.com/o1",
     lastVerifiedAt: "2026-12-21T12:00:00.000Z",
     eligibility: [{ type: "bank_cards" }],
+    matchedCards: [],
     isSample: true,
   };
 
@@ -65,5 +66,54 @@ describe("offerSchema", () => {
     expect(offerSchema.safeParse({ ...valid, sourceUrl: "not a url" }).success).toBe(
       false,
     );
+  });
+});
+
+// Why these tests exist: `cards`, `limit` and `offset` come straight from a URL. The schema
+// decides what reaches the database and what is turned away with a 400, and it fills in the
+// defaults so the rest of the code never sees "undefined".
+describe("offersQuerySchema", () => {
+  it("fills in the defaults when nothing is sent", () => {
+    expect(offersQuerySchema.parse({})).toEqual({
+      cards: undefined,
+      limit: 50,
+      offset: 0,
+    });
+  });
+
+  it("turns a comma-separated list into card slugs, keeping the order", () => {
+    expect(offersQuerySchema.parse({ cards: "b-card,a-card" }).cards).toEqual([
+      "b-card",
+      "a-card",
+    ]);
+  });
+
+  it("turns limit and offset from text into numbers", () => {
+    const parsed = offersQuerySchema.parse({ limit: "20", offset: "40" });
+    expect([parsed.limit, parsed.offset]).toEqual([20, 40]);
+  });
+
+  it.each([
+    ["an empty cards list", { cards: "" }],
+    ["an empty item (trailing comma)", { cards: "a-card," }],
+    ["an uppercase slug", { cards: "A-Card" }],
+    ["the same card twice", { cards: "a-card,a-card" }],
+    [
+      "more than 50 cards",
+      { cards: Array.from({ length: 51 }, (_, i) => `card-${i}`).join(",") },
+    ],
+    ["cards sent twice (arrives as a list)", { cards: ["a", "b"] }],
+    ["a limit of 0", { limit: "0" }],
+    ["a limit above 100", { limit: "101" }],
+    ["a negative offset", { offset: "-1" }],
+    ["a fractional limit", { limit: "2.5" }],
+    ["a limit that is not a number", { limit: "ten" }],
+  ])("rejects %s", (_name, query) => {
+    expect(offersQuerySchema.safeParse(query).success).toBe(false);
+  });
+
+  it("accepts exactly 50 cards and a limit of exactly 100", () => {
+    const cards = Array.from({ length: 50 }, (_, i) => `card-${i}`).join(",");
+    expect(offersQuerySchema.safeParse({ cards, limit: "100" }).success).toBe(true);
   });
 });
