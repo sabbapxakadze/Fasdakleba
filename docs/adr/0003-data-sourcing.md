@@ -1,6 +1,6 @@
 # 0003 - Where offer data comes from, and what we do until banks answer
 
-Status: Proposed - 2026-12-21 (waiting for the owner's approval)
+Status: Accepted - 2026-12-21 (owner approved)
 
 ## Context
 

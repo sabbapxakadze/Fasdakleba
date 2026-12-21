@@ -1,6 +1,6 @@
 # 0001 - App stack: Expo + React Native + TypeScript
 
-Status: Proposed - 2026-12-21 (waiting for the owner's approval)
+Status: Accepted - 2026-12-21 (owner approved)
 
 ## Context
 
@@ -12,7 +12,7 @@ Use Expo with React Native and TypeScript. During development the app runs on th
 
 ## Consequences
 
-- One codebase can reach Android later. A website would be a separate app (or Expo web) on the same Supabase backend.
+- One codebase can reach Android later. A website would be a separate app (or Expo web) on the same API (ADR 0002).
 - **Windows has no iOS simulator.** UI is checked on the iPhone, the web preview or an Android emulator, and each check says which one.
 - Expo Go runs only the native libraries it ships with, and the project's SDK version must match the Expo Go version in the App Store (Expo docs, via search summary, not read in full). Anything needing other native code requires a development build.
 - Installing a development build on a real iPhone, TestFlight and the App Store need the paid Apple Developer Program (USD 99 a year per Apple's page, read through a summarizing fetch). Apple's guideline 5.1.1(ix) also asks financial-field apps to come from a legal entity, so a company enrollment is the safer route (see the research report).

@@ -12,7 +12,9 @@ Language of work: English in chat and docs. The app's user-facing text is Georgi
 
 ## Current phase
 
-Phase 0 (foundations, no app code) is next, then Phase 1 (the Supabase backend) before any iPhone app work. Plan and decisions are written (docs/roadmap.md, docs/adr/0001 to 0003) and waiting for the owner's approval. No application code exists yet.
+Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done, 0.2 (local database and API boot) is next. After Phase 0 comes Phase 1 (the backend domain) before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0003 were approved by the owner on 2026-12-21. No application code exists yet.
+
+FlowDesc (`C:\Users\User\Desktop\ProjectManagement`) is the model for how this project is built. Take its rules and patterns from its `docs/adr/` and `docs/roadmap.md`; do not copy its long "Current phase" history.
 
 Open and waiting on outside answers: written replies from TBC, Bank of Georgia and Liberty about using their offers and logos. Until they answer, no real offers are published and no automated collection runs (ADR 0003).
 
@@ -42,17 +44,16 @@ Open and waiting on outside answers: written replies from TBC, Bank of Georgia a
 ## Stack (see ADRs for reasons)
 
 - **App:** Expo + React Native + TypeScript (ADR 0001).
-- **Backend:** Supabase (hosted Postgres, auto API, row level security, edge functions when needed) (ADR 0002).
+- **Backend:** Node + TypeScript + Express API, PostgreSQL 16 (installed natively), Drizzle ORM, run locally first (ADR 0002). Hosting is chosen later in the deploy slices.
 - **Shared:** `packages/contracts` with Zod schemas and inferred types.
 - **Data sourcing rules:** ADR 0003.
 
 ## Repository layout (planned)
 
 ```
+apps/api             Express API (routes, controllers, services, repositories, Drizzle migrations)
 apps/mobile          the Expo app
 packages/contracts   Zod schemas + inferred types
-supabase/            migrations, seed, edge functions
-tools/               ingestion and admin scripts (only for permitted sources)
 docs/                roadmap, ADRs, learning log
 research_notes/ reports/   background research (read-only history)
 ```
@@ -70,23 +71,31 @@ Layers, highest to lowest: `app -> pages (screens) -> widgets -> features -> ent
 - Navigation lives in `app`.
 - Enforce with `eslint-plugin-boundaries` so a violation fails the build.
 
-### The backend: Supabase
+### The backend: layered API modules (as in FlowDesc)
 
-- Schema changes are SQL migration files in `supabase/migrations`, never edits made only in the dashboard.
-- Row level security is on for every table. Public offer data is readable by the anonymous role and writable by no one except the service role. A test proves a write from the anonymous role fails.
-- The service role key never goes into the app or the repository.
+```
+apps/api/src/modules/<feature>/
+  <feature>.routes.ts       HTTP wiring only
+  <feature>.controller.ts   req/res only: parse, call service, format
+  <feature>.service.ts      business rules
+  <feature>.repository.ts   Drizzle queries only
+```
+
+- Controllers never touch the database. Services never see `req` or `res`. Repositories contain no business logic.
+- Schema changes are Drizzle-generated SQL migration files, reviewed like code. Plain Postgres and standard SQL only, no host-specific features, so any host can run it (ADR 0002).
+- The public API is read-only in version 1: no accounts, no public write routes. Offers enter through local seed and import scripts. How an admin is protected gets its own ADR before any write route exists.
 - Personal choices (which banks and card types the user has) stay on the device. The server stores no per-user data in the first version.
-- Logic that must not run on the device (imports, scheduled jobs) lives in `tools/` or edge functions, not in the app.
+- Hosting comes later, in the Phase 7 deploy slices. Until then everything runs locally. Do not add cloud accounts, keys or hosting config before then.
 
 ### Contracts
 
-Every shape that crosses the boundary (an offer row, a bank, a card product) is a Zod schema in `packages/contracts`. The app parses what Supabase returns with it, and types are inferred from it. Never hand-write a duplicate type in the app.
+Every request and response is a Zod schema in `packages/contracts`. The API validates with it; the app infers its types from it. Never hand-write a duplicate type in the app.
 
 ## Conventions
 
-- **Errors:** no raw throws reaching the user. One app error type with a code and a message that is safe to show. Show a plain Georgian/English message and a retry.
-- **Logging:** no `console.log` in committed code. Never log personal data.
-- **Config:** environment values are validated by Zod at startup. Only the Supabase URL and anon key are in the app. A misconfiguration crashes at startup, not later.
+- **Errors:** one `AppError` type with a machine-readable code, an HTTP status, a client-safe message and optional field details. No raw throws reach the client. Every request carries a request ID that appears in logs and error responses. The app shows a plain Georgian or English message and a retry.
+- **Logging:** structured logs (pino), no `console.log` in committed code. Never log personal data, tokens or keys.
+- **Config:** all environment variables are validated by Zod at startup. A misconfiguration crashes at startup, not at request time. `.env.example` is committed, `.env` never.
 - **Offline:** decide in an ADR how the app behaves without a connection (planned: show the last cached offers with their "last updated" time).
 - **Languages:** every user-facing string goes through the translation layer from the first screen (Georgian and English). Dates and numbers are formatted per language. The chosen fonts must include Georgian glyphs, and this is verified, not assumed.
 - **Naming:** files kebab-case, components PascalCase, database tables and columns snake_case, TypeScript camelCase.
@@ -110,7 +119,8 @@ Every shape that crosses the boundary (an offer row, a bank, a card product) is 
 ## How we test
 
 - Unit tests for pure logic (matching a user's cards to offers, expiry rules, formatting).
-- A database test for row level security against a real Supabase/Postgres, not a mock.
+- API and repository tests run against a real local Postgres test database, not mocks, and reset between tests.
+- A Husky `pre-push` hook runs typecheck, lint and the tests (set up in Phase 0).
 - End-to-end tests for the main journeys, with the tool chosen with the owner (for example Maestro). If a tool cannot test something, say so.
 - Prove a test can fail: for each important new test, break the code on purpose, watch it fail, restore the code and confirm it is identical.
 - Measure, do not assume: contrast, performance on real data volume, anything visual.
@@ -126,15 +136,23 @@ Every shape that crosses the boundary (an offer row, a bank, a card product) is 
 
 ## Security and privacy
 
-Short `docs/security.md` is created in Phase 0. Rules: no secrets in the repository; the service role key only in tooling environments; no personal data collected in the first version; a privacy policy is written before any store submission.
+Short `docs/security.md` is created in Phase 0. Rules: no secrets in the repository (`.env` stays local); no personal data collected in the first version; a privacy policy is written before any store submission.
 
 ## Commands
 
 Filled in as the project is scaffolded. Keep this section accurate.
 
 ```
-(none yet)
+pnpm install        # install all workspace packages (Node 24, pnpm 12.3.4)
+pnpm typecheck      # tsc -b across the workspace (project references)
+pnpm lint           # eslint .
+pnpm build          # build every package (contracts emits dist/)
+pnpm format         # prettier --write .
 ```
+
+More commands (API dev server, database, tests) are added as those slices land.
+
+Version note: TypeScript is pinned to 6.0.x (`~6.0.3`) because typescript-eslint 8.76 refuses TypeScript 7 (found in slice 0.1). Revisit when typescript-eslint supports 7.
 
 ## Before you start any task
 

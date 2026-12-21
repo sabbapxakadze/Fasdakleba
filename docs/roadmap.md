@@ -2,7 +2,9 @@
 
 Each phase is a set of vertical slices. A slice goes through every layer it touches and ends in a reviewable state. Work one slice at a time. Mark slices `[x]` as they land and keep "Current phase" in `CLAUDE.md` accurate.
 
-Status as of 2026-12-21: plan written, waiting for the owner's approval. No code yet. Order agreed: backend first, then the iPhone app.
+Status as of 2026-12-21: plan approved by the owner. No code yet. Order agreed: everything local first (backend, then the iPhone app), hosting added later in deploy slices, as in FlowDesc's Phase 9.
+
+Model: FlowDesc (`C:\Users\User\Desktop\ProjectManagement`). Its phases 0 and 1 are the model for phases 0 and 1 here, and its Phase 9 plan is the model for Phase 7.
 
 ## Gates (things outside our control)
 
@@ -10,37 +12,41 @@ Status as of 2026-12-21: plan written, waiting for the owner's approval. No code
 - **Lawyer review** of the open legal questions in the research report. Gate for any public release.
 - **Company and developer accounts** (Apple needs a legal entity to be safe; Google Play cannot take payments from Georgia). Gate for store release only.
 
-## Phase 0 - Foundations (no app code)
+## Phase 0 - Foundations (no features)
 
-Goal: the rules, the workspace and the checks exist before any feature.
+Goal: the rules, the skeleton and the checks exist before any feature.
 
-- [ ] Git repository initialized, `.gitignore` in place (owner runs the git commands)
-- [ ] Owner creates a hosted Supabase development project (owner action; no keys in chat or in the repository)
-- [ ] pnpm workspace: `packages/contracts`, `supabase/`, `tools/`, shared TypeScript and lint config
-- [ ] Typecheck and lint commands recorded in `CLAUDE.md`
-- [ ] `docs/security.md` short version
+- [x] pnpm workspace, TypeScript project references, shared eslint and prettier (slice 0.1, 2026-12-21; `packages/contracts` exists with the health schema)
+- [ ] Local Postgres: a least-privilege role and two databases (development and test); `.env.example` committed, `.env` ignored
+- [ ] `apps/api` boots: Express, pino, request IDs, Zod-validated env, `/api/health` that does not touch the database
+- [ ] `packages/contracts` wired into the API, proven by one shared schema
+- [ ] Vitest with a real-database test setup (resets between tests, separate test database)
+- [ ] Husky `pre-push`: typecheck, lint, test
+- [ ] `docs/security.md` short version; commands recorded in `CLAUDE.md`
 
-Done when the workspace typechecks and lints, and one Zod schema builds.
+Done when the API boots, shares one Zod schema, a real-database test passes (and is seen to fail when broken), and a push runs the checks.
 
-## Phase 1 - Backend (Supabase), no app yet
+## Phase 1 - Backend domain (still no app)
 
 Goal: the data model and its rules work and are tested before any screen exists.
 
-- [ ] Schema migration: `banks`, `card_products`, `merchants`, `offers`, `offer_eligibility`, `sources` (with permission status)
-- [ ] Row level security: anonymous read, no write; a test proves a write from the anonymous role fails and that the test fails when RLS is switched off
-- [ ] Fake sample seed (marked as sample, never shaped like a real offer)
-- [ ] Contracts for those shapes; a script parses real API responses with them
-- [ ] A query that returns "offers for these card products" (network-wide offers included), with a test
-- [ ] Expiry rule: expired offers are excluded, unknown end dates are marked
+- [ ] Drizzle migrations: `banks`, `card_products`, `merchants`, `offers`, `offer_eligibility`, `sources` (with permission status)
+- [ ] Fake sample seed, marked as sample, never shaped like a real offer
+- [ ] Layered modules: routes, controller, service, repository, for banks, card products and offers
+- [ ] `GET /api/v1/offers` filtered by card products, language and date, with `AppError` for bad input
+- [ ] Expiry rule: expired offers excluded, unknown end dates marked; a test proves a wrong rule is caught
+- [ ] Network-wide offers (for example a Visa offer applies to every Visa card across banks), with a test
+- [ ] Contracts for every request and response; no duplicate hand-written types
 
-Done when the Supabase API returns valid seed offers, the contracts parse them, and the RLS test is seen to fail when it should.
+Done when the API returns valid seed offers over HTTP, every rule has a test seen to fail when broken, and the contracts parse the responses.
 
 ## Phase 2 - App skeleton on the iPhone
 
 - [ ] Expo app starts on the owner's iPhone through Expo Go (a "hello" screen)
+- [ ] The phone reaches the local API on the PC's network address (ADR 0002 open item; Windows firewall not checked yet)
 - [ ] `eslint-plugin-boundaries` enforcing the FSD layers; a deliberate bad import is proven to fail the build
 - [ ] Translation layer (Georgian and English) and a font check that Georgian glyphs render
-- [ ] One screen: the list of offers from Supabase, with loading and error states
+- [ ] One screen: the list of offers from the API, with loading and error states
 
 ## Phase 3 - Personalization (on the device)
 
@@ -66,26 +72,29 @@ Done when the Supabase API returns valid seed offers, the contracts parse them, 
 - [ ] Search and categories
 - [ ] Save offers on the device
 - [ ] Empty states and error states with real wording
+- [ ] End-to-end tests for the main journeys (tool chosen with the owner)
 
 ## Phase 6 - Data tooling (gated by bank replies)
 
-- [ ] Admin entry tool for offers (Supabase Studio first, a small page later)
+- [ ] Local import and admin scripts for offers; how an admin is protected gets its own ADR
 - [ ] Source records with permission status; importers refuse to run without it
 - [ ] An importer for each source that granted permission, one slice per source
-- [ ] Freshness job: flag offers not re-verified recently
+- [ ] Freshness check: flag offers not re-verified recently
 - [ ] Bank logos only where permission covers them
 
-## Phase 7 - Release preparation (gated by replies, lawyer and accounts)
+## Phase 7 - Production (deploy slices, modeled on FlowDesc Phase 9)
 
-- [ ] Privacy policy (Georgian and English)
-- [ ] Company set up; Apple Developer Program as an organization
-- [ ] TestFlight build to a few testers
-- [ ] Store listing (English text; Georgian is not an App Store Connect metadata language per the research)
-- [ ] Monetization decision: nothing paid and no ads at launch unless clearly labeled
+Nothing here starts before the owner says so. Hosting is chosen at 7.3 by comparing options on the providers' own pages that day. Candidates: Render + Neon (what FlowDesc used), Supabase as the Postgres host, others. The code stays portable (plain Postgres) so the choice can change.
+
+- [ ] 7.1 Make the server production-ready: trust proxy, security headers, migrations at start under a lock (if the host has no pre-deploy command), clean shutdown, a health route that does not touch the database
+- [ ] 7.2 CI with GitHub Actions: typecheck, lint, API tests against a Postgres service, a build check
+- [ ] 7.3 First deploy: host chosen, settings recorded in a file in the repo, a smoke test; owner creates accounts and pastes secrets into the host's dashboard (never in chat)
+- [ ] 7.4 Security pass, uptime check, backups if the data cannot be rebuilt from scripts
+- [ ] 7.5 App release preparation: privacy policy (Georgian and English), company and Apple Developer Program as an organization, TestFlight, store listing (English text; Georgian is not an App Store Connect metadata language per the research), monetization decision (nothing paid and no ads at launch unless clearly labeled)
 
 ## Later (not planned)
 
-Android, website, Visa and Mastercard network offers as a separate source, optional accounts, ads or sponsored placements, other banks (Credo first, then the rest).
+Android, website, Visa and Mastercard network offers as a separate source, optional accounts, ads or sponsored placements, other banks (Credo first, then the rest), Docker as its own slice if wanted.
 
 ## Banks in the first version
 
