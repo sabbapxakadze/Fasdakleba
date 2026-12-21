@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+
+# secrets and local config: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Expo / React Native
+.expo/
+dist/
+web-build/
+ios/
+android/
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# build and test output
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
