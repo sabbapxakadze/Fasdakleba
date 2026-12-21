@@ -35,6 +35,10 @@ The owner sent short emails to TBC, Bank of Georgia and Liberty asking for permi
 - **Scraping now and asking later:** the terms read so far make this the riskiest option, and a refusal would then force removal.
 - **Waiting for answers before building anything:** wastes time, since most of the app does not depend on real data.
 
+## Enforced in code
+
+Since slice 1.3 (2026-12-21) the API returns a real (non-sample) offer only when its bank's `data_permission` is `granted` (`isPublishable` in `apps/api/src/modules/offers/offer-rules.ts`, with tests). Every offer row must have a `source_url` and a `last_verified_at`, enforced by the database. Expired offers are never returned as current.
+
 ## Open
 
 What each bank answers. Whether a Georgian lawyer considers hand-entered public facts with source links acceptable. Whether Visa or Mastercard offers can be used as a separate, network-level source.

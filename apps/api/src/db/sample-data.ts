@@ -1,5 +1,6 @@
 import type { CardKind, CardNetwork } from "@fasdakleba/contracts";
 import type { Database } from "./client.js";
+import { seedSampleOffers } from "./sample-offers.js";
 import { banks, cardProducts, categories, merchants } from "./schema.js";
 
 /**
@@ -156,8 +157,12 @@ export const SAMPLE_MERCHANTS: SampleMerchant[] = [
 /**
  * Inserts the sample data, or updates it if it is already there (matched by slug), so
  * running it twice leaves exactly the same rows. It runs in one transaction: all or nothing.
+ * `now` sets the dates of the sample offers; tests pass a fixed moment.
  */
-export async function seedSampleData(db: Database): Promise<void> {
+export async function seedSampleData(
+  db: Database,
+  now: Date = new Date(),
+): Promise<void> {
   await db.transaction(async (tx) => {
     const categoryIds = new Map<string, string>();
     for (const [index, category] of SEED_CATEGORIES.entries()) {
@@ -207,5 +212,7 @@ export async function seedSampleData(db: Database): Promise<void> {
           .onConflictDoUpdate({ target: cardProducts.slug, set: cardFields });
       }
     }
+
+    await seedSampleOffers(tx, now);
   });
 }

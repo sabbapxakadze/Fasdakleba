@@ -8,7 +8,7 @@ The app shows which offers apply to the cards a user has. An offer is "a benefit
 
 ## Decision
 
-**Entities** (slice 1.1 built bank and card_product; slice 1.2 built category and merchant):
+**Entities** (slice 1.1 built bank and card_product; slice 1.2 built category and merchant; slice 1.3 built offer and offer_eligibility):
 
 ```
 bank 1──* card_product 1──* offer_eligibility *──1 offer *──1 merchant *──1 category
@@ -29,6 +29,13 @@ bank 1──* card_product 1──* offer_eligibility *──1 offer *──1 me
 11. **A merchant has one category** (`merchant.category_id`, required) and an optional `website_url`. A category cannot be deleted while merchants use it.
 12. **`GET /api/v1/merchants?category=<slug>`.** An unknown category is a `404`, not an empty list, so an app holding a stale saved category can tell "nothing here" from "that category is gone". A category that exists but has no merchants returns an empty list. A malformed or repeated `category` is a `400` with the field named, and the error never echoes what the caller typed.
 13. **No pagination yet.** The real number of merchants is unknown. Pagination is decided in slice 1.4, when offers show real volume.
+
+14. **Offers** (`offer`): `slug`, bank, merchant, a Georgian title (English title and the conditions text are optional, because a source may be Georgian only and the app falls back to Georgian), a benefit (`cashback_percent`, `discount_percent` or `other`, with a number only for the percent kinds), an optional cap and minimum spend in GEL, a channel (`in_store`, `online`, `both`, `unknown`), optional start and end dates, and a required `source_url` and `last_verified_at` (CLAUDE.md: no offer without them). Only these benefit kinds exist because nothing else has been seen yet; points or fixed amounts are added when real offers show what they look like. Percentages and money are exact decimals in the database and numbers in the API.
+15. **Dates are calendar dates in Tbilisi time**, not timestamps. "Today" is the date in `Asia/Tbilisi` (UTC+4, no daylight saving), not the UTC date, so an offer is not dropped four hours early. The end date is the last day the offer works, inclusive.
+16. **Eligibility** (`offer_eligibility`, one row per rule) has three kinds: one specific card product, all cards of the offer's own bank, or a network (for example the Visa cards of the offer's own bank). The database checks that each row fills exactly the columns its kind needs and refuses duplicates. An offer with no rules applies to nobody. The database does not check that a card rule names a card of the offer's own bank; a test checks the seed, and the Phase 6 importers must check it too.
+17. **Offers issued by a network** (a Visa promotion for every Visa card across all banks) are not modelled yet. They have no bank, and the roadmap treats them as a separate, later source. Supporting them means making `offer.bank_id` optional.
+18. **What `GET /api/v1/offers` returns** (slice 1.3): only offers that are active today in Tbilisi (started, not ended); expired and upcoming offers are not returned; an offer with an unknown end date is returned with `endsOn: null`, which the app must show as "end date unknown". A real (non-sample) offer is returned only if its bank's `data_permission` is `granted` (ADR 0003, now enforced in code); sample offers are returned and labelled `isSample`. Order: ending soonest first, unknown end last, then slug. The rules live in one pure, tested module (`offer-rules.ts`), and the service takes the clock as an argument so tests choose the moment.
+19. **Open: stale offers with no end date.** An offer with an unknown end date and an old `last_verified_at` is still returned as current, which can mislead. The right age limit needs real data, so it is decided with the freshness check in Phase 6. Until then only fake data exists.
 
 ## Left out on purpose
 

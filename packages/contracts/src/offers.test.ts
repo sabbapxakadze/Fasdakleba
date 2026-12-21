@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { eligibilitySchema, offerSchema } from "./offers.js";
+
+// Why these tests exist: the offer shape is what the app will render, so a date that is not a
+// plain calendar date, or an eligibility rule that is missing its target, must be rejected
+// here and not discovered on a phone.
+describe("eligibilitySchema", () => {
+  it("accepts the three kinds of rule", () => {
+    expect(
+      eligibilitySchema.safeParse({ type: "card_product", cardProductSlug: "a" }).success,
+    ).toBe(true);
+    expect(eligibilitySchema.safeParse({ type: "bank_cards" }).success).toBe(true);
+    expect(
+      eligibilitySchema.safeParse({ type: "network", network: "visa" }).success,
+    ).toBe(true);
+  });
+
+  it("rejects a card rule with no card", () => {
+    expect(eligibilitySchema.safeParse({ type: "card_product" }).success).toBe(false);
+  });
+
+  it("rejects an unknown network and an unknown rule type", () => {
+    expect(
+      eligibilitySchema.safeParse({ type: "network", network: "amex" }).success,
+    ).toBe(false);
+    expect(eligibilitySchema.safeParse({ type: "everyone" }).success).toBe(false);
+  });
+});
+
+describe("offerSchema", () => {
+  const valid = {
+    slug: "o1",
+    titleKa: "ა",
+    titleEn: null,
+    conditionsKa: null,
+    conditionsEn: null,
+    bank: { slug: "b", nameKa: "ა", nameEn: "B" },
+    merchant: { slug: "m", nameKa: "ა", nameEn: "M", categorySlug: "c" },
+    benefitType: "cashback_percent",
+    benefitValue: 5,
+    maxBenefitGel: null,
+    minSpendGel: null,
+    channel: "in_store",
+    startsOn: "2026-12-01",
+    endsOn: null,
+    sourceUrl: "https://example.com/o1",
+    lastVerifiedAt: "2026-12-21T12:00:00.000Z",
+    eligibility: [{ type: "bank_cards" }],
+    isSample: true,
+  };
+
+  it("accepts a valid offer, including an unknown end date (null)", () => {
+    expect(offerSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("rejects a date that is not YYYY-MM-DD", () => {
+    expect(offerSchema.safeParse({ ...valid, endsOn: "21/12/2026" }).success).toBe(false);
+  });
+
+  it("rejects a percentage above 100", () => {
+    expect(offerSchema.safeParse({ ...valid, benefitValue: 101 }).success).toBe(false);
+  });
+
+  it("rejects a source that is not a URL (every offer needs a source)", () => {
+    expect(offerSchema.safeParse({ ...valid, sourceUrl: "not a url" }).success).toBe(
+      false,
+    );
+  });
+});

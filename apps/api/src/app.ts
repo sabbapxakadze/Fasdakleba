@@ -6,6 +6,7 @@ import { createRequestLogger } from "./middleware/request-logger.js";
 import { createBanksRouter } from "./modules/banks/banks.routes.js";
 import { createCategoriesRouter } from "./modules/categories/categories.routes.js";
 import { createMerchantsRouter } from "./modules/merchants/merchants.routes.js";
+import { createOffersRouter } from "./modules/offers/offers.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 
 /**
@@ -13,7 +14,11 @@ import { healthRouter } from "./modules/health/health.routes.js";
  * from the environment in this file, so a test can build an app with its own logger and
  * its own (test) database.
  */
-export function createApp(deps: { logger: Logger; db: Database }): Express {
+export function createApp(deps: {
+  logger: Logger;
+  db: Database;
+  now?: () => Date;
+}): Express {
   const app = express();
   app.disable("x-powered-by");
 
@@ -26,6 +31,8 @@ export function createApp(deps: { logger: Logger; db: Database }): Express {
   app.use("/api/v1", createBanksRouter(deps.db));
   app.use("/api/v1", createCategoriesRouter(deps.db));
   app.use("/api/v1", createMerchantsRouter(deps.db));
+  // `now` is injectable so tests can choose the moment; production uses the real clock.
+  app.use("/api/v1", createOffersRouter(deps.db, deps.now ?? (() => new Date())));
 
   // Order matters: anything not matched above is a JSON 404, and the error handler is last.
   app.use(notFoundHandler);

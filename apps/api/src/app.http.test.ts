@@ -8,11 +8,13 @@ import {
   categoriesResponseSchema,
   healthResponseSchema,
   merchantsResponseSchema,
+  offersResponseSchema,
 } from "@fasdakleba/contracts";
 import { createApp } from "./app.js";
 import { parseEnv } from "./config/env.js";
 import { createDatabase, createPool } from "./db/client.js";
 import { seedSampleData } from "./db/sample-data.js";
+import { addBank, addCategory, addMerchant, addOffer } from "./db/test-factories.js";
 import { resetDatabase } from "./db/test-helpers.js";
 import { AppError } from "./lib/app-error.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
@@ -119,6 +121,57 @@ describe("GET /api/v1/merchants", () => {
   it("answers a repeated category parameter with a 400", async () => {
     const res = await request(app).get("/api/v1/merchants?category=a&category=b");
     expect(res.status).toBe(400);
+  });
+});
+
+// A fixed clock, so these tests give the same answer on any day (and near Tbilisi midnight).
+// Deliberately not today: if the app ignored this clock, these tests would fail.
+const NOW = new Date("2030-06-15T12:00:00Z");
+const offersApp = createApp({ logger, db, now: () => NOW });
+
+describe("GET /api/v1/offers", () => {
+  it("answers 200 with the current sample offers, valid against the contract", async () => {
+    await seedSampleData(db, NOW);
+    const res = await request(offersApp).get("/api/v1/offers");
+    expect(res.status).toBe(200);
+    expect(offersResponseSchema.safeParse(res.body).success).toBe(true);
+    expect(res.body.offers).toHaveLength(5);
+  });
+
+  it("does not return expired or upcoming offers", async () => {
+    await seedSampleData(db, NOW);
+    const res = await request(offersApp).get("/api/v1/offers");
+    const slugs = res.body.offers.map((o: { slug: string }) => o.slug);
+    expect(slugs).not.toContain("sample-offer-electronics-expired");
+    expect(slugs).not.toContain("sample-offer-pharmacy-upcoming");
+    expect(slugs).toContain("sample-offer-supermarket-ends-today");
+  });
+
+  it("marks an unknown end date as null and gives every offer a source and a verified time", async () => {
+    await seedSampleData(db, NOW);
+    const res = await request(offersApp).get("/api/v1/offers");
+    const fuel = res.body.offers.find(
+      (o: { slug: string }) => o.slug === "sample-offer-fuel-network",
+    );
+    expect(fuel.endsOn).toBeNull();
+    for (const offer of res.body.offers) {
+      expect(offer.sourceUrl).toMatch(/^https?:\/\//);
+      expect(offer.lastVerifiedAt).toBeTruthy();
+    }
+  });
+
+  it("does not return a real offer of a bank that has not granted permission", async () => {
+    const bankId = await addBank(db, "real-bank", { dataPermission: "asked" });
+    const merchantId = await addMerchant(db, await addCategory(db), "shop");
+    await addOffer(db, bankId, merchantId, { slug: "real-offer", isSample: false });
+    const res = await request(offersApp).get("/api/v1/offers");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ offers: [] });
+  });
+
+  it("answers 200 with an empty list when there are no offers", async () => {
+    const res = await request(offersApp).get("/api/v1/offers");
+    expect(res.body).toEqual({ offers: [] });
   });
 });
 

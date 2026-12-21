@@ -7,6 +7,9 @@ import * as schema from "./schema.js";
 /** The query layer: Drizzle on top of the pool, aware of our tables. */
 export type Database = NodePgDatabase<typeof schema>;
 
+/** What the seed needs from a database or a transaction, so it can run inside a transaction. */
+export type DbExecutor = Pick<Database, "select" | "insert" | "delete">;
+
 export function createDatabase(pool: Pool): Database {
   return drizzle(pool, { schema });
 }

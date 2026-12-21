@@ -8,7 +8,16 @@ import {
   SEED_CATEGORIES,
   seedSampleData,
 } from "./sample-data.js";
-import { banks, cardProducts, categories, merchants } from "./schema.js";
+import { and, eq, ne } from "drizzle-orm";
+import {
+  banks,
+  cardProducts,
+  categories,
+  merchants,
+  offerEligibility,
+  offers,
+} from "./schema.js";
+import { buildSampleOffers } from "./sample-offers.js";
 import { resetDatabase } from "./test-helpers.js";
 
 const pool = createPool(parseEnv(process.env), pino({ level: "silent" }));
@@ -63,5 +72,52 @@ describe("seedSampleData", () => {
     expect(SAMPLE_MERCHANTS.every((merchant) => known.has(merchant.categorySlug))).toBe(
       true,
     );
+  });
+
+  const NOW = new Date("2026-12-21T12:00:00Z");
+
+  it("inserts every sample offer, and a second run adds no offers and no duplicate rules", async () => {
+    await seedSampleData(db, NOW);
+    const rules = (await db.select().from(offerEligibility)).length;
+    await seedSampleData(db, NOW);
+    expect(await db.select().from(offers)).toHaveLength(
+      buildSampleOffers("2026-12-21").length,
+    );
+    expect(await db.select().from(offerEligibility)).toHaveLength(rules);
+  });
+
+  it("marks every sample offer as sample, with a source link and a verified time", async () => {
+    await seedSampleData(db, NOW);
+    const rows = await db.select().from(offers);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(
+      rows.every(
+        (row) => row.isSample && row.sourceUrl.startsWith("https://example.com/"),
+      ),
+    ).toBe(true);
+    expect(rows.every((row) => row.lastVerifiedAt.getTime() === NOW.getTime())).toBe(
+      true,
+    );
+  });
+
+  it("never gives an offer a card rule for a card of another bank", async () => {
+    await seedSampleData(db, NOW);
+    const wrong = await db
+      .select({ offer: offers.slug })
+      .from(offerEligibility)
+      .innerJoin(offers, eq(offerEligibility.offerId, offers.id))
+      .innerJoin(cardProducts, eq(offerEligibility.cardProductId, cardProducts.id))
+      .where(and(ne(cardProducts.bankId, offers.bankId)));
+    expect(wrong).toEqual([]);
+  });
+
+  it("moves the sample dates with the day the seed is run", async () => {
+    await seedSampleData(db, NOW);
+    await seedSampleData(db, new Date("2027-01-10T12:00:00Z"));
+    const [row] = await db
+      .select()
+      .from(offers)
+      .where(eq(offers.slug, "sample-offer-supermarket-ends-today"));
+    expect(row?.validTo).toBe("2027-01-10");
   });
 });
