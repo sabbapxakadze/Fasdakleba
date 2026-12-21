@@ -12,7 +12,7 @@ Language of work: English in chat and docs. The app's user-facing text is Georgi
 
 ## Current phase
 
-Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done. Slice 0.2 (API boot and local database) is done. Slice 0.3 (tests, pre-push hook, security notes) is done, so **Phase 0 is complete**. Phase 1 (the backend domain) is next. After Phase 0 comes Phase 1 (the backend domain) before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0003 were approved by the owner on 2026-12-21. No application code exists yet.
+Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done. Slice 0.2 (API boot and local database) is done. Slice 0.3 (tests, pre-push hook, security notes) is done, so **Phase 0 is complete**. Phase 1 (the backend domain) is in progress: slice 1.1 (banks and card products: Drizzle, migrations, sample seed, `GET /api/v1/banks`) is done. Slices 1.2 (categories and merchants), 1.3 (offers and expiry rules) and 1.4 (offers for my cards) are next. Phase 1 comes before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0004 were approved by the owner on 2026-12-21. The data model is in ADR 0004.
 
 FlowDesc (`C:\Users\User\Desktop\ProjectManagement`) is the model for how this project is built. Take its rules and patterns from its `docs/adr/` and `docs/roadmap.md`; do not copy its long "Current phase" history.
 
@@ -158,12 +158,15 @@ API tests run against `fasdakleba_test`, never the dev database: `apps/api/src/d
 ```
 pnpm --filter @fasdakleba/api dev        # API with auto-restart on http://127.0.0.1:4000 (reads apps/api/.env)
 pnpm --filter @fasdakleba/api db:check   # proves the local database role and database in DATABASE_URL work
+pnpm --filter @fasdakleba/api db:generate # after editing src/db/schema.ts: writes a new SQL migration into apps/api/drizzle (review it, never edit an applied one)
+pnpm --filter @fasdakleba/api db:migrate  # applies pending migrations to the dev database (safe to repeat)
+pnpm --filter @fasdakleba/api db:seed     # fake sample banks and cards, marked is_sample (safe to repeat)
 ```
 
 One-time local setup (Postgres role, two databases, `.env`): `docs/local-setup.md`.
 The API listens on 127.0.0.1 by default. Set `HOST=0.0.0.0` in `apps/api/.env` only when the iPhone must reach it (Phase 2).
 
-More commands (database migrations, tests) are added as those slices land.
+More commands are added as slices land. The API serves `GET /api/health` and, versioned, `GET /api/v1/banks`.
 
 Version note: TypeScript is pinned to 6.0.x (`~6.0.3`) because typescript-eslint 8.76 refuses TypeScript 7 (found in slice 0.1). Revisit when typescript-eslint supports 7.
 

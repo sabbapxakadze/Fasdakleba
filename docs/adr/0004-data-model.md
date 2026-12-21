@@ -1,0 +1,39 @@
+# 0004 - Data model: merchants are a table, card products belong to a bank, slugs are the public ids
+
+Status: Accepted - 2026-12-21 (owner approved the decisions in chat; slice 1.1 implements the bank and card product part). Later slices add to it and update this file.
+
+## Context
+
+The app shows which offers apply to the cards a user has. An offer is "a benefit at a merchant, from a bank, for some cards". Users search by merchant ("where can I get cashback at ICI PARIS?"), and the same merchant can appear under several banks. The user's own choices stay on the device (ADR 0002), so the device must store identifiers that stay valid when the server's database is rebuilt or reseeded.
+
+## Decision
+
+**Entities** (slice 1.1 builds the first two):
+
+```
+bank 1──* card_product 1──* offer_eligibility *──1 offer *──1 merchant *──1 category
+                                                    └──1 bank, with source_url and last_verified_at
+```
+
+1. **Merchants are their own table** (slice 1.2), not a text field on the offer. One record per merchant makes cross-bank comparison, search, categories and logos possible. Free text would split "ICI PARIS", "Ici Paris" and its Georgian spelling into three shops.
+2. **Card products belong to one bank** (`card_product.bank_id`) and carry `network` (visa, mastercard, other), `kind` (debit, credit) and `tier_rank` (1 is the most basic card of that bank, higher is more premium, for sorting only). We do not use one global list of tiers: banks name and group their cards differently, and offers are worded per card. Whether a bank's offer pages really say it this way is not verified yet and is checked when real offers are looked at.
+3. **Offers apply to card products through a link table** (slice 1.3), with a rule for "all cards of this bank" and "this network", so a network-wide offer is not 20 link rows.
+4. **The public id is `slug`, not the uuid.** Each table has an internal uuid `id` and a unique `slug`. The app stores slugs. Slugs survive a database rebuild; uuids do not.
+5. **"Enum" columns are text with a CHECK constraint**, not native Postgres enums. Changing the allowed values later is an ordinary migration. The allowed values for network and kind are defined once, as Zod enums in `packages/contracts`, and the database CHECK constraints are built from the same lists, so the app, the API and the database cannot disagree.
+6. **The API returns both Georgian and English names** (`nameKa`, `nameEn`). The app chooses the language. This keeps the server simple and lets the app cache offline.
+7. **Domain routes are versioned** under `/api/v1`. An installed app cannot be force-updated, so a breaking change later becomes `/api/v2` while old apps keep working. `/api/health` is not versioned.
+8. **Sample data is fake and marked.** Rows have `is_sample`, and the API exposes `isSample` so the UI can label them. The seed uses "Sample Bank 1/2/3", not real bank names with invented cards. Real banks are added only when ADR 0003 allows using their data. `bank.data_permission` (none, asked, granted, refused) records the per-bank permission state; it is not exposed by the API.
+9. **Merchant logos are third-party trademarks.** Until permission exists, the app shows a designed text tile (for example the initial on a coloured block). `logo_url` will be nullable with a permission field when merchants arrive. Logos are never hotlinked from a bank's site. Whether nominative use of a logo is allowed under Georgian law is a question for the Georgian lawyer, not decided here.
+
+## Left out on purpose
+
+- Branch locations and a map (an offer says only online or in store for now).
+- Tools to merge duplicate merchants (needed only when real data arrives).
+- Merchant accounts or claiming a merchant (version 1 has no write routes).
+
+## Consequences
+
+- Adding a bank or card type is data, not code.
+- A rename of a card's display name does not break a user's saved choice, because the slug is stable. Changing a slug does, so slugs are treated as permanent.
+- Every new table is automatically emptied between tests (the reset reads the table list from the database).
+- Migration files are committed and, once applied anywhere, are not edited: a change is a new migration.

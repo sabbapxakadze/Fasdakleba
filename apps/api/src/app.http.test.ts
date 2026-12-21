@@ -1,15 +1,28 @@
 import express from "express";
 import pino from "pino";
 import request from "supertest";
-import { describe, expect, it } from "vitest";
-import { apiErrorResponseSchema, healthResponseSchema } from "@fasdakleba/contracts";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  apiErrorResponseSchema,
+  banksResponseSchema,
+  healthResponseSchema,
+} from "@fasdakleba/contracts";
 import { createApp } from "./app.js";
+import { parseEnv } from "./config/env.js";
+import { createDatabase, createPool } from "./db/client.js";
+import { seedSampleData } from "./db/sample-data.js";
+import { resetDatabase } from "./db/test-helpers.js";
 import { AppError } from "./lib/app-error.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { createRequestLogger } from "./middleware/request-logger.js";
 
 const logger = pino({ level: "silent" });
-const app = createApp({ logger });
+const pool = createPool(parseEnv(process.env), logger);
+const db = createDatabase(pool);
+const app = createApp({ logger, db });
+
+beforeEach(() => resetDatabase(pool));
+afterAll(() => pool.end());
 
 // Why these tests exist: they run the real Express app over HTTP, so they cover the wiring
 // (middleware order, the router mount, the JSON 404 and the error handler at the end) that
@@ -24,6 +37,26 @@ describe("GET /api/health", () => {
   it("does not announce the framework", async () => {
     const res = await request(app).get("/api/health");
     expect(res.headers["x-powered-by"]).toBeUndefined();
+  });
+});
+
+describe("GET /api/v1/banks", () => {
+  it("answers 200 with sample banks and cards, and the body passes the shared contract", async () => {
+    await seedSampleData(db);
+    const res = await request(app).get("/api/v1/banks");
+    expect(res.status).toBe(200);
+    const parsed = banksResponseSchema.safeParse(res.body);
+    expect(parsed.success).toBe(true);
+    expect(res.body.banks).toHaveLength(3);
+    expect(res.body.banks.every((bank: { isSample: boolean }) => bank.isSample)).toBe(
+      true,
+    );
+  });
+
+  it("answers 200 with an empty list, not an error, when there are no banks", async () => {
+    const res = await request(app).get("/api/v1/banks");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ banks: [] });
   });
 });
 

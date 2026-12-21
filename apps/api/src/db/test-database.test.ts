@@ -16,6 +16,10 @@ describe("resolveTestDatabaseUrl", () => {
     expect(resolveTestDatabaseUrl({ DATABASE_URL: dev })).toBe(test);
   });
 
+  it("accepts a DATABASE_URL that already names the _test database (setup run twice)", () => {
+    expect(resolveTestDatabaseUrl({ DATABASE_URL: test })).toBe(test);
+  });
+
   it("refuses an explicit TEST_DATABASE_URL that is the development database", () => {
     expect(() => resolveTestDatabaseUrl({ TEST_DATABASE_URL: dev })).toThrow(/_test/);
   });

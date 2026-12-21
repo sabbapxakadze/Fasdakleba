@@ -7,7 +7,9 @@
  *
  * `TEST_DATABASE_URL` is used when set. Otherwise, if `DATABASE_URL` points at a database
  * whose name ends with `_dev`, the test URL is that same address with `_test` in its place
- * (same role, same password, other database). Anything else is an error.
+ * (same role, same password, other database). A `DATABASE_URL` that already ends with
+ * `_test` is accepted as is, so running this twice in one process is harmless. Anything else
+ * is an error.
  */
 export function resolveTestDatabaseUrl(env: Record<string, string | undefined>): string {
   const explicit = env.TEST_DATABASE_URL;
@@ -35,6 +37,7 @@ function deriveFromDevelopmentUrl(url: string | undefined): string | undefined {
   const parsed = safeUrl(url);
   if (!parsed) return undefined;
   const name = parsed.pathname.replace(/^\//, "");
+  if (name.endsWith("_test")) return url;
   if (!name.endsWith("_dev")) return undefined;
   parsed.pathname = `/${name.slice(0, -"_dev".length)}_test`;
   return parsed.toString();

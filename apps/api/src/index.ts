@@ -1,5 +1,6 @@
 import { createApp } from "./app.js";
 import { parseEnv } from "./config/env.js";
+import { createDatabase, createPool } from "./db/client.js";
 import { createLogger } from "./lib/logger.js";
 
 // Validate the environment first. A bad or missing value stops the process here, with a
@@ -13,9 +14,9 @@ try {
 }
 
 const logger = createLogger(env);
-const app = createApp({ logger });
+const pool = createPool(env, logger);
+const app = createApp({ logger, db: createDatabase(pool) });
 
-// The database pool is created in the first slice that needs it (Phase 1). Health does not use it.
 app.listen(env.PORT, env.HOST, () => {
   logger.info(`fasdakleba-api listening on http://${env.HOST}:${env.PORT}`);
 });

@@ -36,6 +36,8 @@ Open `apps/api/.env` and replace `CHANGE_ME` in `DATABASE_URL` with the password
 
 ```powershell
 pnpm --filter @fasdakleba/api db:check   # proves the role and database work
+pnpm --filter @fasdakleba/api db:migrate # creates the tables in the dev database
+pnpm --filter @fasdakleba/api db:seed    # fake sample banks and cards (optional, safe to repeat)
 pnpm --filter @fasdakleba/api dev         # starts the API on http://127.0.0.1:4000
 ```
 

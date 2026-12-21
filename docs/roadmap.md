@@ -30,9 +30,10 @@ Done when the API boots, shares one Zod schema, a real-database test passes (and
 
 Goal: the data model and its rules work and are tested before any screen exists.
 
-- [ ] Drizzle migrations: `banks`, `card_products`, `merchants`, `offers`, `offer_eligibility`, `sources` (with permission status)
-- [ ] Fake sample seed, marked as sample, never shaped like a real offer
-- [ ] Layered modules: routes, controller, service, repository, for banks, card products and offers
+- [x] **1.1** Drizzle and migrations; `bank` and `card_product` (permission status on the bank); fake sample seed, marked as sample; layered `banks` module; `GET /api/v1/banks` with cards nested; table reset between tests (2026-12-21, ADR 0004)
+- [ ] **1.2** `category` and `merchant` tables, sample merchants, read endpoints (logos stay text tiles, ADR 0004)
+- [ ] **1.3** `offer` and `offer_eligibility`, source link and last-verified date, expiry rule as pure logic with tests
+- [ ] **1.4** `GET /api/v1/offers` for the card products the app sends (the server stores nothing per user)
 - [ ] `GET /api/v1/offers` filtered by card products, language and date, with `AppError` for bad input
 - [ ] Expiry rule: expired offers excluded, unknown end dates marked; a test proves a wrong rule is caught
 - [ ] Network-wide offers (for example a Visa offer applies to every Visa card across banks), with a test

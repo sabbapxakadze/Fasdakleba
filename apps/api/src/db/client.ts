@@ -1,10 +1,18 @@
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import type { Logger } from "pino";
 import type { Env } from "../config/env.js";
+import * as schema from "./schema.js";
+
+/** The query layer: Drizzle on top of the pool, aware of our tables. */
+export type Database = NodePgDatabase<typeof schema>;
+
+export function createDatabase(pool: Pool): Database {
+  return drizzle(pool, { schema });
+}
 
 /**
- * Creates the Postgres connection pool. Drizzle (the query layer) is added in Phase 1 with
- * the first tables.
+ * Creates the Postgres connection pool.
  *
  * Settings carried over from the owner's earlier project, where they were needed on a small
  * hosted database: `max` limits how many connections are open at once, idle connections are
