@@ -20,9 +20,9 @@ Goal: the rules, the skeleton and the checks exist before any feature.
 - [x] Local Postgres: a least-privilege role and two databases (development and test); `.env.example` committed, `.env` ignored (slice 0.2, 2026-12-21; `db:check` connected to both `fasdakleba_dev` and `fasdakleba_test` as role `fasdakleba`)
 - [x] `apps/api` boots: Express, pino, request IDs, Zod-validated env, `/api/health` that does not touch the database (slice 0.2, 2026-12-21)
 - [x] `packages/contracts` wired into the API, proven by one shared schema (the API validates its own health response with it; the error response shape is a contract too)
-- [ ] Vitest with a real-database test setup (resets between tests, separate test database)
-- [ ] Husky `pre-push`: typecheck, lint, test
-- [ ] `docs/security.md` short version; commands recorded in `CLAUDE.md`
+- [x] Vitest with a real-database test setup (separate test database with a guard that refuses non-`_test` names; resets between tests arrive with the first tables in Phase 1) (slice 0.3, 2026-12-21)
+- [x] Husky `pre-push`: typecheck, lint, test
+- [x] `docs/security.md` short version; commands recorded in `CLAUDE.md`
 
 Done when the API boots, shares one Zod schema, a real-database test passes (and is seen to fail when broken), and a push runs the checks.
 

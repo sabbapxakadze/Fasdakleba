@@ -12,7 +12,7 @@ Language of work: English in chat and docs. The app's user-facing text is Georgi
 
 ## Current phase
 
-Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done. Slice 0.2 (API boot and local database) is done. Slice 0.3 (tests and pre-push hook) is next. After Phase 0 comes Phase 1 (the backend domain) before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0003 were approved by the owner on 2026-12-21. No application code exists yet.
+Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done. Slice 0.2 (API boot and local database) is done. Slice 0.3 (tests, pre-push hook, security notes) is done, so **Phase 0 is complete**. Phase 1 (the backend domain) is next. After Phase 0 comes Phase 1 (the backend domain) before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0003 were approved by the owner on 2026-12-21. No application code exists yet.
 
 FlowDesc (`C:\Users\User\Desktop\ProjectManagement`) is the model for how this project is built. Take its rules and patterns from its `docs/adr/` and `docs/roadmap.md`; do not copy its long "Current phase" history.
 
@@ -148,7 +148,12 @@ pnpm typecheck      # tsc -b across the workspace (project references)
 pnpm lint           # eslint .
 pnpm build          # build every package (contracts emits dist/)
 pnpm format         # prettier --write .
+pnpm test           # vitest run: contracts (pure) + API (real local Postgres test database). Needs Postgres running.
 ```
+
+A Husky `pre-push` hook (`.husky/pre-push`) runs `pnpm typecheck && pnpm lint && pnpm test` before every `git push`, so Postgres must be running. It is installed by `pnpm install` (the `prepare` script). Skip once with `git push --no-verify`.
+
+API tests run against `fasdakleba_test`, never the dev database: `apps/api/src/db/test-setup.ts` derives it from `DATABASE_URL` (or `TEST_DATABASE_URL`) and refuses any name that does not end in `_test`.
 
 ```
 pnpm --filter @fasdakleba/api dev        # API with auto-restart on http://127.0.0.1:4000 (reads apps/api/.env)

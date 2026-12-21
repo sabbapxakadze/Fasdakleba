@@ -1,0 +1,101 @@
+import express from "express";
+import pino from "pino";
+import request from "supertest";
+import { describe, expect, it } from "vitest";
+import { apiErrorResponseSchema, healthResponseSchema } from "@fasdakleba/contracts";
+import { createApp } from "./app.js";
+import { AppError } from "./lib/app-error.js";
+import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { createRequestLogger } from "./middleware/request-logger.js";
+
+const logger = pino({ level: "silent" });
+const app = createApp({ logger });
+
+// Why these tests exist: they run the real Express app over HTTP, so they cover the wiring
+// (middleware order, the router mount, the JSON 404 and the error handler at the end) that
+// unit tests of single functions cannot see.
+describe("GET /api/health", () => {
+  it("answers 200 with a body that passes the shared contract", async () => {
+    const res = await request(app).get("/api/health");
+    expect(res.status).toBe(200);
+    expect(healthResponseSchema.safeParse(res.body).success).toBe(true);
+  });
+
+  it("does not announce the framework", async () => {
+    const res = await request(app).get("/api/health");
+    expect(res.headers["x-powered-by"]).toBeUndefined();
+  });
+});
+
+describe("errors", () => {
+  it("answers an unknown route with a JSON 404 in the shared error shape", async () => {
+    const res = await request(app).get("/api/nope");
+    expect(res.status).toBe(404);
+    const parsed = apiErrorResponseSchema.safeParse(res.body);
+    expect(parsed.success).toBe(true);
+    expect(res.body.error.code).toBe("not_found");
+  });
+
+  it("answers a malformed JSON body with 400, not a server error", async () => {
+    const res = await request(app)
+      .post("/api/health")
+      .set("Content-Type", "application/json")
+      .send("{bad");
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("bad_request");
+  });
+});
+
+describe("request ids", () => {
+  it("echoes a safe X-Request-Id and puts the same id in the error body", async () => {
+    const res = await request(app).get("/api/nope").set("X-Request-Id", "my-test-id-1");
+    expect(res.headers["x-request-id"]).toBe("my-test-id-1");
+    expect(res.body.error.requestId).toBe("my-test-id-1");
+  });
+
+  it("replaces an unsafe X-Request-Id with a generated one", async () => {
+    const res = await request(app)
+      .get("/api/health")
+      .set("X-Request-Id", "bad id with spaces");
+    expect(res.headers["x-request-id"]).not.toBe("bad id with spaces");
+    expect(res.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});
+
+// A small app with routes that fail on purpose, built from the same real middleware.
+function appWithFailingRoutes() {
+  const failing = express();
+  failing.use(createRequestLogger(logger));
+  failing.get("/boom", () => {
+    throw new Error("password=hunter2 at C:\\secret\\path.ts");
+  });
+  failing.get("/bad", () => {
+    throw AppError.badRequest("Please fix the highlighted fields.", {
+      bank: "Unknown bank",
+    });
+  });
+  failing.use(notFoundHandler);
+  failing.use(errorHandler);
+  return failing;
+}
+
+describe("error handler", () => {
+  it("hides the details of an unexpected error from the client", async () => {
+    const res = await request(appWithFailingRoutes()).get("/boom");
+    expect(res.status).toBe(500);
+    expect(res.body.error.code).toBe("internal_error");
+    expect(JSON.stringify(res.body)).not.toContain("hunter2");
+    expect(JSON.stringify(res.body)).not.toContain("secret");
+  });
+
+  it("returns an AppError's code, status, message and field details", async () => {
+    const res = await request(appWithFailingRoutes()).get("/bad");
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatchObject({
+      code: "bad_request",
+      message: "Please fix the highlighted fields.",
+      details: { bank: "Unknown bank" },
+    });
+    expect(apiErrorResponseSchema.safeParse(res.body).success).toBe(true);
+  });
+});

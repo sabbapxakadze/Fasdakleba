@@ -1,0 +1,4 @@
+# Runs before every git push; a failure cancels the push.
+# Needs Postgres running (the API tests use the real local test database).
+# Skip once, in an emergency, with: git push --no-verify
+pnpm typecheck && pnpm lint && pnpm test
