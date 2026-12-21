@@ -1,8 +1,9 @@
+import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { parseEnv } from "../config/env.js";
 import { createDatabase, createPool } from "./client.js";
-import { banks, cardProducts } from "./schema.js";
+import { banks, cardProducts, categories, merchants } from "./schema.js";
 import { pgErrorCode, resetDatabase } from "./test-helpers.js";
 
 const pool = createPool(parseEnv(process.env), pino({ level: "silent" }));
@@ -80,6 +81,70 @@ describe("schema constraints (real Postgres)", () => {
     const error = await db
       .insert(cardProducts)
       .values(card("00000000-0000-0000-0000-000000000000"))
+      .catch((e: unknown) => e);
+    expect(pgErrorCode(error)).toBe("23503");
+  });
+});
+
+const category = { slug: "c1", nameKa: "კატეგორია", nameEn: "Category", sortOrder: 1 };
+
+async function insertCategory() {
+  const [row] = await db
+    .insert(categories)
+    .values(category)
+    .returning({ id: categories.id });
+  if (!row) throw new Error("insert failed");
+  return row.id;
+}
+
+const merchant = (categoryId: string) => ({
+  slug: "m1",
+  nameKa: "მაღაზია",
+  nameEn: "Shop",
+  categoryId,
+});
+
+// Same idea for categories and merchants: the database itself refuses bad rows.
+describe("schema constraints: categories and merchants (real Postgres)", () => {
+  it("accepts a valid category with a valid merchant", async () => {
+    const categoryId = await insertCategory();
+    await db.insert(merchants).values(merchant(categoryId));
+    expect(await db.select().from(merchants)).toHaveLength(1);
+  });
+
+  it("refuses two categories with the same slug", async () => {
+    await insertCategory();
+    const error = await db
+      .insert(categories)
+      .values(category)
+      .catch((e: unknown) => e);
+    expect(pgErrorCode(error)).toBe("23505");
+  });
+
+  it("refuses two merchants with the same slug", async () => {
+    const categoryId = await insertCategory();
+    await db.insert(merchants).values(merchant(categoryId));
+    const error = await db
+      .insert(merchants)
+      .values(merchant(categoryId))
+      .catch((e: unknown) => e);
+    expect(pgErrorCode(error)).toBe("23505");
+  });
+
+  it("refuses a merchant whose category does not exist", async () => {
+    const error = await db
+      .insert(merchants)
+      .values(merchant("00000000-0000-0000-0000-000000000000"))
+      .catch((e: unknown) => e);
+    expect(pgErrorCode(error)).toBe("23503");
+  });
+
+  it("refuses to delete a category that still has merchants", async () => {
+    const categoryId = await insertCategory();
+    await db.insert(merchants).values(merchant(categoryId));
+    const error = await db
+      .delete(categories)
+      .where(eq(categories.id, categoryId))
       .catch((e: unknown) => e);
     expect(pgErrorCode(error)).toBe("23503");
   });

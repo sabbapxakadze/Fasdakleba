@@ -8,7 +8,7 @@ The app shows which offers apply to the cards a user has. An offer is "a benefit
 
 ## Decision
 
-**Entities** (slice 1.1 builds the first two):
+**Entities** (slice 1.1 built bank and card_product; slice 1.2 built category and merchant):
 
 ```
 bank 1──* card_product 1──* offer_eligibility *──1 offer *──1 merchant *──1 category
@@ -23,7 +23,12 @@ bank 1──* card_product 1──* offer_eligibility *──1 offer *──1 me
 6. **The API returns both Georgian and English names** (`nameKa`, `nameEn`). The app chooses the language. This keeps the server simple and lets the app cache offline.
 7. **Domain routes are versioned** under `/api/v1`. An installed app cannot be force-updated, so a breaking change later becomes `/api/v2` while old apps keep working. `/api/health` is not versioned.
 8. **Sample data is fake and marked.** Rows have `is_sample`, and the API exposes `isSample` so the UI can label them. The seed uses "Sample Bank 1/2/3", not real bank names with invented cards. Real banks are added only when ADR 0003 allows using their data. `bank.data_permission` (none, asked, granted, refused) records the per-bank permission state; it is not exposed by the API.
-9. **Merchant logos are third-party trademarks.** Until permission exists, the app shows a designed text tile (for example the initial on a coloured block). `logo_url` will be nullable with a permission field when merchants arrive. Logos are never hotlinked from a bank's site. Whether nominative use of a logo is allowed under Georgian law is a question for the Georgian lawyer, not decided here.
+9. **No logos for now.** Bank and merchant logos are third-party trademarks, and whether showing them to identify a brand is allowed in Georgia, or needs permission (from each merchant, only some, or none), has not been checked. That is a question for the Georgian lawyer. Until it is answered there are no logo columns and no logo fields in the API, and the app shows a designed text tile (for example the initial on a coloured block). Adding an optional logo field later is a small, additive migration. Logos are never hotlinked from a bank's site. An earlier draft of this ADR assumed per-merchant permission; that was an assumption, not a finding.
+
+10. **Categories are a flat list we define** (`category`: slug, Georgian and English name, `sort_order`). They are our own taxonomy, not copied data, so they are not marked `is_sample`. The app lists them by `sort_order`. The seed's Georgian wording is the author's and has not been checked by a Georgian speaker.
+11. **A merchant has one category** (`merchant.category_id`, required) and an optional `website_url`. A category cannot be deleted while merchants use it.
+12. **`GET /api/v1/merchants?category=<slug>`.** An unknown category is a `404`, not an empty list, so an app holding a stale saved category can tell "nothing here" from "that category is gone". A category that exists but has no merchants returns an empty list. A malformed or repeated `category` is a `400` with the field named, and the error never echoes what the caller typed.
+13. **No pagination yet.** The real number of merchants is unknown. Pagination is decided in slice 1.4, when offers show real volume.
 
 ## Left out on purpose
 

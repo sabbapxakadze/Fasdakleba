@@ -84,3 +84,41 @@ export const cardProducts = pgTable(
     index("card_product_bank_id_idx").on(table.bankId),
   ],
 );
+
+/**
+ * Our own flat list of shop types (pharmacy, fuel, ...). It is a fixed taxonomy we define,
+ * not data copied from a bank, so rows are not marked is_sample.
+ */
+export const categories = pgTable("category", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  nameKa: text("name_ka").notNull(),
+  nameEn: text("name_en").notNull(),
+  // The order the app lists categories in (lowest first).
+  sortOrder: smallint("sort_order").notNull(),
+  ...timestamps,
+});
+
+/**
+ * A shop or brand that offers are for. One row per merchant, shared by every bank, so the
+ * same shop is never split into several spellings (ADR 0004). No logo columns on purpose.
+ */
+export const merchants = pgTable(
+  "merchant",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    nameKa: text("name_ka").notNull(),
+    nameEn: text("name_en").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
+    websiteUrl: text("website_url"),
+    isSample: boolean("is_sample").notNull().default(false),
+    ...timestamps,
+  },
+  (table) => [
+    // Same reason as card_product.bank_id: the merchants of a category is a common lookup.
+    index("merchant_category_id_idx").on(table.categoryId),
+  ],
+);

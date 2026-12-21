@@ -4,6 +4,8 @@ import type { Database } from "./db/client.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { createRequestLogger } from "./middleware/request-logger.js";
 import { createBanksRouter } from "./modules/banks/banks.routes.js";
+import { createCategoriesRouter } from "./modules/categories/categories.routes.js";
+import { createMerchantsRouter } from "./modules/merchants/merchants.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 
 /**
@@ -22,6 +24,8 @@ export function createApp(deps: { logger: Logger; db: Database }): Express {
   // Domain routes are versioned: an installed app cannot be force-updated, so a breaking
   // change later becomes /api/v2 while old apps keep working on /api/v1.
   app.use("/api/v1", createBanksRouter(deps.db));
+  app.use("/api/v1", createCategoriesRouter(deps.db));
+  app.use("/api/v1", createMerchantsRouter(deps.db));
 
   // Order matters: anything not matched above is a JSON 404, and the error handler is last.
   app.use(notFoundHandler);

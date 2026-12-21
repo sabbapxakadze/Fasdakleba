@@ -5,7 +5,9 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   apiErrorResponseSchema,
   banksResponseSchema,
+  categoriesResponseSchema,
   healthResponseSchema,
+  merchantsResponseSchema,
 } from "@fasdakleba/contracts";
 import { createApp } from "./app.js";
 import { parseEnv } from "./config/env.js";
@@ -57,6 +59,66 @@ describe("GET /api/v1/banks", () => {
     const res = await request(app).get("/api/v1/banks");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ banks: [] });
+  });
+});
+
+describe("GET /api/v1/categories", () => {
+  it("answers 200 with the categories in the wanted order, valid against the contract", async () => {
+    await seedSampleData(db);
+    const res = await request(app).get("/api/v1/categories");
+    expect(res.status).toBe(200);
+    expect(categoriesResponseSchema.safeParse(res.body).success).toBe(true);
+    expect(res.body.categories[0].slug).toBe("pharmacy");
+  });
+});
+
+describe("GET /api/v1/merchants", () => {
+  it("answers 200 with all sample merchants, valid against the contract", async () => {
+    await seedSampleData(db);
+    const res = await request(app).get("/api/v1/merchants");
+    expect(res.status).toBe(200);
+    expect(merchantsResponseSchema.safeParse(res.body).success).toBe(true);
+    expect(res.body.merchants.length).toBeGreaterThan(1);
+  });
+
+  it("returns only the merchants of the category in ?category=", async () => {
+    await seedSampleData(db);
+    const res = await request(app).get("/api/v1/merchants?category=pharmacy");
+    expect(res.status).toBe(200);
+    expect(res.body.merchants.length).toBeGreaterThan(0);
+    expect(
+      res.body.merchants.every(
+        (m: { categorySlug: string }) => m.categorySlug === "pharmacy",
+      ),
+    ).toBe(true);
+  });
+
+  it("answers an existing category with no merchants with an empty list, not an error", async () => {
+    await seedSampleData(db);
+    const res = await request(app).get("/api/v1/merchants?category=clothing");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ merchants: [] });
+  });
+
+  it("answers an unknown category with a 404 in the shared error shape", async () => {
+    await seedSampleData(db);
+    const res = await request(app).get("/api/v1/merchants?category=no-such-category");
+    expect(res.status).toBe(404);
+    expect(apiErrorResponseSchema.safeParse(res.body).success).toBe(true);
+    expect(res.body.error.code).toBe("not_found");
+  });
+
+  it("answers a malformed category with a 400 that names the field", async () => {
+    const res = await request(app).get("/api/v1/merchants?category=Bad%20Slug");
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("bad_request");
+    expect(res.body.error.details.category).toBeTruthy();
+    expect(JSON.stringify(res.body)).not.toContain("Bad Slug");
+  });
+
+  it("answers a repeated category parameter with a 400", async () => {
+    const res = await request(app).get("/api/v1/merchants?category=a&category=b");
+    expect(res.status).toBe(400);
   });
 });
 

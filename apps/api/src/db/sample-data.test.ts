@@ -2,8 +2,13 @@ import pino from "pino";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { parseEnv } from "../config/env.js";
 import { createDatabase, createPool } from "./client.js";
-import { SAMPLE_BANKS, seedSampleData } from "./sample-data.js";
-import { banks, cardProducts } from "./schema.js";
+import {
+  SAMPLE_BANKS,
+  SAMPLE_MERCHANTS,
+  SEED_CATEGORIES,
+  seedSampleData,
+} from "./sample-data.js";
+import { banks, cardProducts, categories, merchants } from "./schema.js";
 import { resetDatabase } from "./test-helpers.js";
 
 const pool = createPool(parseEnv(process.env), pino({ level: "silent" }));
@@ -37,5 +42,26 @@ describe("seedSampleData", () => {
     ];
     expect(all.length).toBeGreaterThan(0);
     expect(all.every((row) => row.isSample)).toBe(true);
+  });
+
+  it("inserts the categories and merchants, and a second run adds nothing", async () => {
+    await seedSampleData(db);
+    await seedSampleData(db);
+    expect(await db.select().from(categories)).toHaveLength(SEED_CATEGORIES.length);
+    expect(await db.select().from(merchants)).toHaveLength(SAMPLE_MERCHANTS.length);
+  });
+
+  it("marks every merchant as sample data", async () => {
+    await seedSampleData(db);
+    const rows = await db.select().from(merchants);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.isSample)).toBe(true);
+  });
+
+  it("gives every sample merchant a category that exists", () => {
+    const known = new Set(SEED_CATEGORIES.map((category) => category.slug));
+    expect(SAMPLE_MERCHANTS.every((merchant) => known.has(merchant.categorySlug))).toBe(
+      true,
+    );
   });
 });
