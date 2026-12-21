@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+allowBuilds:
+  # esbuild's postinstall just downloads its platform-native binary. It is used by tsx (the dev
+  # server runner). Safe, well-known package; approved in the owner's earlier project and here.
+  esbuild: true

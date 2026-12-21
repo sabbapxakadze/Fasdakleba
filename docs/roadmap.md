@@ -17,9 +17,9 @@ Model: FlowDesc (`C:\Users\User\Desktop\ProjectManagement`). Its phases 0 and 1 
 Goal: the rules, the skeleton and the checks exist before any feature.
 
 - [x] pnpm workspace, TypeScript project references, shared eslint and prettier (slice 0.1, 2026-12-21; `packages/contracts` exists with the health schema)
-- [ ] Local Postgres: a least-privilege role and two databases (development and test); `.env.example` committed, `.env` ignored
-- [ ] `apps/api` boots: Express, pino, request IDs, Zod-validated env, `/api/health` that does not touch the database
-- [ ] `packages/contracts` wired into the API, proven by one shared schema
+- [x] Local Postgres: a least-privilege role and two databases (development and test); `.env.example` committed, `.env` ignored (slice 0.2, 2026-12-21; `db:check` connected to both `fasdakleba_dev` and `fasdakleba_test` as role `fasdakleba`)
+- [x] `apps/api` boots: Express, pino, request IDs, Zod-validated env, `/api/health` that does not touch the database (slice 0.2, 2026-12-21)
+- [x] `packages/contracts` wired into the API, proven by one shared schema (the API validates its own health response with it; the error response shape is a contract too)
 - [ ] Vitest with a real-database test setup (resets between tests, separate test database)
 - [ ] Husky `pre-push`: typecheck, lint, test
 - [ ] `docs/security.md` short version; commands recorded in `CLAUDE.md`

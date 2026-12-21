@@ -12,7 +12,7 @@ Language of work: English in chat and docs. The app's user-facing text is Georgi
 
 ## Current phase
 
-Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done, 0.2 (local database and API boot) is next. After Phase 0 comes Phase 1 (the backend domain) before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0003 were approved by the owner on 2026-12-21. No application code exists yet.
+Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done. Slice 0.2 (API boot and local database) is done. Slice 0.3 (tests and pre-push hook) is next. After Phase 0 comes Phase 1 (the backend domain) before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0003 were approved by the owner on 2026-12-21. No application code exists yet.
 
 FlowDesc (`C:\Users\User\Desktop\ProjectManagement`) is the model for how this project is built. Take its rules and patterns from its `docs/adr/` and `docs/roadmap.md`; do not copy its long "Current phase" history.
 
@@ -150,7 +150,15 @@ pnpm build          # build every package (contracts emits dist/)
 pnpm format         # prettier --write .
 ```
 
-More commands (API dev server, database, tests) are added as those slices land.
+```
+pnpm --filter @fasdakleba/api dev        # API with auto-restart on http://127.0.0.1:4000 (reads apps/api/.env)
+pnpm --filter @fasdakleba/api db:check   # proves the local database role and database in DATABASE_URL work
+```
+
+One-time local setup (Postgres role, two databases, `.env`): `docs/local-setup.md`.
+The API listens on 127.0.0.1 by default. Set `HOST=0.0.0.0` in `apps/api/.env` only when the iPhone must reach it (Phase 2).
+
+More commands (database migrations, tests) are added as those slices land.
 
 Version note: TypeScript is pinned to 6.0.x (`~6.0.3`) because typescript-eslint 8.76 refuses TypeScript 7 (found in slice 0.1). Revisit when typescript-eslint supports 7.
 

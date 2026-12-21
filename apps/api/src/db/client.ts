@@ -1,0 +1,33 @@
+import { Pool } from "pg";
+import type { Logger } from "pino";
+import type { Env } from "../config/env.js";
+
+/**
+ * Creates the Postgres connection pool. Drizzle (the query layer) is added in Phase 1 with
+ * the first tables.
+ *
+ * Settings carried over from the owner's earlier project, where they were needed on a small
+ * hosted database: `max` limits how many connections are open at once, idle connections are
+ * closed after 30 seconds so we never hold one a sleeping database already dropped, and a
+ * 15 second connect timeout covers a database that needs a moment to wake.
+ */
+export function createPool(
+  env: Pick<Env, "DATABASE_URL" | "DB_POOL_MAX">,
+  logger: Logger,
+): Pool {
+  const pool = new Pool({
+    connectionString: env.DATABASE_URL,
+    max: env.DB_POOL_MAX,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 15_000,
+  });
+
+  // An idle connection that the database closes (a restart, a suspend) is reported here.
+  // Without a listener Node treats a pool "error" as an uncaught exception and the whole
+  // server stops; with one, the pool drops that connection and opens a new one when needed.
+  pool.on("error", (err) => {
+    logger.warn({ err }, "an idle database connection failed and was dropped");
+  });
+
+  return pool;
+}
