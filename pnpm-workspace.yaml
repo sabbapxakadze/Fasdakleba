@@ -5,3 +5,19 @@ allowBuilds:
   # esbuild's postinstall just downloads its platform-native binary. It is used by tsx (the dev
   # server runner). Safe, well-known package; approved in the owner's earlier project and here.
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@expo/cli@58.1.27'
+  - '@expo/config-plugins@58.0.15'
+  - '@expo/config@58.0.14'
+  - '@expo/inline-modules@0.2.12'
+  - '@expo/local-build-cache-provider@58.0.14'
+  - '@expo/metro-config@58.0.29'
+  - '@expo/plist@0.10.3'
+  - '@expo/prebuild-config@58.0.22'
+  - babel-preset-expo@58.0.32
+  - expo-modules-autolinking@58.1.1
+  - expo-modules-core@58.2.4
+  - expo@58.1.5
+  - expo-linking@58.0.18
+  - expo-router@58.1.2
+  - expo-splash-screen@58.0.16

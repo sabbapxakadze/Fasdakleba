@@ -42,3 +42,17 @@ pnpm --filter @fasdakleba/api dev         # starts the API on http://127.0.0.1:4
 ```
 
 Then open `http://127.0.0.1:4000/api/health` in a browser.
+
+## 5. The mobile app on your iPhone (Expo Go)
+
+1. Install Expo Go from the App Store and keep it updated. It must support the app's Expo SDK (SDK 58 now).
+2. Make a free Expo account. Run `npx expo login` in `apps/mobile`, and sign in to the same account inside Expo Go. Without this, Expo Go shows "not signed in to Expo Go".
+3. The iPhone and the PC must be on the same network.
+4. Start the dev server and open the app:
+
+```powershell
+cd apps\mobile
+npx expo start --lan
+```
+
+In Expo Go choose "Enter URL manually" and type the `exp://...:8081` address the terminal prints (or scan the QR code). Stop the server with Ctrl+C.
