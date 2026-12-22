@@ -5,3 +5,4 @@ research_notes
 reports
 .playwright-mcp
 apps/mobile/assets
+apps/mobile/expo-env.d.ts

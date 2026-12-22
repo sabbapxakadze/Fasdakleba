@@ -42,7 +42,7 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 
 - [x] Expo app starts on the owner's iPhone through Expo Go (a "hello" screen; Zod from the contracts package runs on the phone). Done 2026-12-23, slice 2.1
 - [ ] The phone reaches the local API on the PC's network address (ADR 0002 open item; Windows firewall not checked yet)
-- [ ] `eslint-plugin-boundaries` enforcing the FSD layers; a deliberate bad import is proven to fail the build
+- [x] `eslint-plugin-boundaries` enforcing the FSD layers; a deliberate bad import is proven to fail the build (slice 2.2, 2026-12-23; permanent test in `apps/mobile/tests`)
 - [ ] Translation layer (Georgian and English) and a font check that Georgian glyphs render
 - [ ] One screen: the list of offers from the API, with loading and error states
 
