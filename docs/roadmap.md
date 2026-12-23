@@ -51,7 +51,7 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 - [ ] Onboarding: choose banks, then card types per bank (Premium, Basic and so on)
 - [x] Choices stored on the device only (card slugs in AsyncStorage, nothing else, validated on read, capped at the API limit); no account. Done 2026-12-23, slice 3.1. The picker is one screen (banks as sections, cards as ticks) at `/my-cards`
 - [ ] Matching is done on the server (slice 1.4, tested there); the app sends the saved card slugs and shows which card matched. The API stops logging query strings and caller addresses before the app sends cards (done 2026-12-23, `request-logger.test.ts`)
-- [ ] Offer list filtered by the user's cards; a way to edit choices later
+- [x] Offer list filtered by the user's cards (the saved slugs go to the API as ?cards=); each offer shows which of your cards it matched; "Change my cards" opens the picker again. Done 2026-12-23, slice 3.2
 - [ ] Offline behavior ADR and the last-updated indicator
 
 ## Phase 4 - Design pass

@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { localized } from "@/shared/i18n/localized";
-import { fetchOffers } from "@/entities/offer/api/fetch-offers";
-import { benefitLabel, calendarDateToDate } from "@/entities/offer/model/offer-view";
+import { buildOffersUrl, fetchOffers } from "@/entities/offer/api/fetch-offers";
+import {
+  benefitLabel,
+  calendarDateToDate,
+  countKnownCards,
+  matchedCardNames,
+} from "@/entities/offer/model/offer-view";
 
 // Why these tests exist: the offers screen must never show a wrong or half-wrong offer. The
 // text rules (English fallback, "end unknown", benefit wording) are plain functions, and the
@@ -90,5 +95,51 @@ describe("offer text rules", () => {
     expect(calendarDateToDate("2026-12-24").toISOString()).toBe(
       "2026-12-24T00:00:00.000Z",
     );
+  });
+});
+
+describe("offers URL", () => {
+  it("has no cards parameter when no card is chosen", () => {
+    expect(buildOffersUrl("http://x", [])).toBe("http://x/api/v1/offers");
+  });
+
+  it("sends the chosen cards in order, comma separated", () => {
+    expect(buildOffersUrl("http://x", ["bank-a-basic", "bank-b-gold"])).toBe(
+      "http://x/api/v1/offers?cards=bank-a-basic,bank-b-gold",
+    );
+  });
+
+  it("encodes a damaged slug so it cannot add parameters", () => {
+    const url = buildOffersUrl("http://x", ["a&limit=1000", "b c"]);
+    expect(url).toBe("http://x/api/v1/offers?cards=a%26limit%3D1000,b%20c");
+    expect(new URL(url).searchParams.has("limit")).toBe(false);
+  });
+
+  it("fetchOffers sends the cards it is given", async () => {
+    const mock = vi.fn(async () => new Response(JSON.stringify(page), { status: 200 }));
+    vi.stubGlobal("fetch", mock);
+    await fetchOffers("http://x", ["bank-a-basic"]);
+    vi.unstubAllGlobals();
+    expect(mock.mock.calls[0]?.[0]).toBe("http://x/api/v1/offers?cards=bank-a-basic");
+  });
+});
+
+describe("matching display", () => {
+  const names = new Map([
+    ["card-1", "Basic"],
+    ["card-2", "Gold"],
+  ]);
+
+  it("shows the names of the matched cards and skips a slug with no known name", () => {
+    expect(
+      matchedCardNames({ matchedCards: ["card-2", "gone", "card-1"] }, names),
+    ).toEqual(["Gold", "Basic"]);
+    expect(matchedCardNames({ matchedCards: [] }, names)).toEqual([]);
+  });
+
+  it("counts only the chosen cards the API knows", () => {
+    expect(countKnownCards(["a", "b", "c"], ["b"])).toBe(2);
+    expect(countKnownCards([], [])).toBe(0);
+    expect(countKnownCards(["a"], ["a"])).toBe(0);
   });
 });

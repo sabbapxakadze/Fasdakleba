@@ -4,14 +4,16 @@ import { getApiUrl } from "@/shared/config/api-url";
 
 import { fetchOffers } from "./fetch-offers";
 
-// TanStack Query gives loading, error, retry and a cache for free. The key ["offers"] names this
-// data; a later slice adds the chosen cards to the key so each choice caches separately.
-export function useOffers() {
-  // retry: 1 = one automatic second try. The library default is 3 tries with growing pauses,
-  // which on an unreachable server means about 40 seconds of "loading" before any error shows.
+// The chosen cards are part of the query key, so each choice is cached on its own: changing
+// the cards fetches again instead of showing the old list. `enabled` lets the screen wait
+// until the saved cards are read, so it never fetches the unfiltered list first.
+// retry: 1 = one automatic second try. The library default is 3 tries with growing pauses,
+// which on an unreachable server means about 40 seconds of "loading" before any error shows.
+export function useOffers(cards: readonly string[], enabled: boolean) {
   return useQuery({
-    queryKey: ["offers"],
-    queryFn: () => fetchOffers(getApiUrl()),
+    queryKey: ["offers", cards],
+    queryFn: () => fetchOffers(getApiUrl(), cards),
+    enabled,
     retry: 1,
   });
 }

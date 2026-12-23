@@ -9,7 +9,15 @@ import { benefitLabel, calendarDateToDate } from "../model/offer-view";
 // A plain card. Looks are decided in Phase 4 (design); this one only has to be correct:
 // it always shows the bank, the end date (or that it is unknown), the source and when the
 // offer was last verified, and it labels sample data.
-export function OfferCard({ offer }: { offer: Offer }) {
+// `matchedCardNames` is passed in by the screen: card names belong to the bank data, and this
+// slice may not import another slice.
+export function OfferCard({
+  offer,
+  matchedCardNames = [],
+}: {
+  offer: Offer;
+  matchedCardNames?: string[];
+}) {
   const { t, i18n } = useTranslation();
   const language = pickLanguage(i18n.language);
   const benefit = benefitLabel(offer);
@@ -29,6 +37,11 @@ export function OfferCard({ offer }: { offer: Offer }) {
         {localized(offer.merchant.nameKa, offer.merchant.nameEn, language)}
       </Text>
       <Text>{benefitText}</Text>
+      {matchedCardNames.length > 0 ? (
+        <Text style={styles.matched}>
+          {t("offers.matched", { names: matchedCardNames.join(", ") })}
+        </Text>
+      ) : null}
       <Text>
         {offer.endsOn
           ? t("offers.until", {
@@ -57,5 +70,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, fontWeight: "600" },
   sample: { fontWeight: "700", color: "#a00" },
   small: { fontSize: 12 },
+  matched: { fontWeight: "600" },
   link: { color: "#06c", minHeight: 44, textAlignVertical: "center", paddingTop: 12 },
 });

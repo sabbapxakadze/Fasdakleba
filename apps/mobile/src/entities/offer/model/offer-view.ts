@@ -24,3 +24,27 @@ export function calendarDateToDate(day: string): Date {
   const [year, month, date] = day.split("-").map(Number);
   return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, date ?? 1));
 }
+
+/**
+ * The names of the user's cards that this offer applies to, for "For your card: ...". A slug with
+ * no known name (the banks list has not loaded, or the card was removed) is left out instead of
+ * showing a raw slug to the user.
+ */
+export function matchedCardNames(
+  offer: Pick<Offer, "matchedCards">,
+  nameBySlug: ReadonlyMap<string, string>,
+): string[] {
+  return offer.matchedCards.flatMap((slug) => {
+    const name = nameBySlug.get(slug);
+    return name ? [name] : [];
+  });
+}
+
+/** How many of the chosen cards the API knows. It reports the ones it does not know. */
+export function countKnownCards(
+  chosen: readonly string[],
+  unknownCards: readonly string[],
+): number {
+  const unknown = new Set(unknownCards);
+  return chosen.filter((slug) => !unknown.has(slug)).length;
+}

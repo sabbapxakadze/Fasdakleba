@@ -50,6 +50,13 @@ export const en = {
     verified: "Last verified {{date}}",
     source: "Source",
     showing: "Showing {{shown}} of {{total}}",
+    hintAll:
+      "Showing all offers. Choose your cards to see only the ones that apply to you.",
+    chooseCards: "Choose my cards",
+    yourCards: "Offers for your cards: {{count}}",
+    changeCards: "Change my cards",
+    emptyForCards: "No offers for your cards right now.",
+    matched: "For your card: {{names}}",
   },
 } as const;
 
