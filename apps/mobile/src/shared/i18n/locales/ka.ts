@@ -40,6 +40,7 @@ export const ka: Translation<typeof en> = {
     retry: "სცადეთ ხელახლა",
     empty: "ბანკები ვერ მოიძებნა.",
     sampleBank: "ნიმუშის ბანკი, არა რეალური",
+    cached: "ნაჩვენებია შენახული სია: {{date}}.",
     saveFailed: "არჩევანის შენახვა ამ ტელეფონში ვერ მოხერხდა. სცადეთ ხელახლა.",
     kind: { debit: "სადებეტო", credit: "საკრედიტო" },
   },
@@ -67,6 +68,8 @@ export const ka: Translation<typeof en> = {
     matched: "თქვენი ბარათისთვის: {{names}}",
     scopeMine: "ჩემი ბარათები",
     scopeAll: "ყველა შეთავაზება",
+    cachedUpdating: "ბოლო განახლება: {{date}}. ახლდება...",
+    cachedOffline: "კავშირი არ არის. ნაჩვენებია სია: {{date}}.",
     allHint: "ყველა შეთავაზება. თქვენს ბარათებზე მოქმედი აღნიშნულია.",
   },
 };

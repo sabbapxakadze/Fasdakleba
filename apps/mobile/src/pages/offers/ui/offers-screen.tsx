@@ -1,5 +1,5 @@
-import { Link, Stack } from "expo-router";
 import type { OffersScope } from "@fasdakleba/contracts";
+import { Link, Stack } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,11 +20,11 @@ import {
   useOffers,
 } from "@/entities/offer";
 import { errorText } from "@/shared/api/error-text";
-import { localized, pickLanguage } from "@/shared/i18n";
+import { formatDateTime, localized, pickLanguage } from "@/shared/i18n";
 
 // Composes three slices: the saved cards, the offers for them, and the bank data (only to show
-// card names). Five states, all handled: loading, error (with retry), nothing at all, nothing
-// for my cards, and the list.
+// card names). Every state is handled: loading, error (with retry), the list, and a list that
+// comes from the phone's saved copy (with the time it was saved, ADR 0005).
 export function OffersScreen() {
   const { t, i18n } = useTranslation();
   const language = pickLanguage(i18n.language);
@@ -34,7 +34,7 @@ export function OffersScreen() {
   // chosen (with none, "mine" and "all" are the same list). Not saved: it is a view, not a setting.
   const [scope, setScope] = useState<OffersScope>("mine");
   const offers = useOffers(mine.cards, scope, mine.isLoaded);
-  const { data, error, isPending, isError, refetch, isRefetching } = offers;
+  const { data, status } = offers;
 
   const nameBySlug = useMemo(
     () =>
@@ -51,19 +51,19 @@ export function OffersScreen() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: t("offers.title") }} />
-      {isPending ? (
+      {!data && status === "error" ? (
+        <View style={styles.center}>
+          <Text>{t("offers.error", { message: errorText(t, offers.error) })}</Text>
+          <Button
+            title={t("offers.retry")}
+            onPress={offers.refetch}
+            disabled={offers.isFetching}
+          />
+        </View>
+      ) : !data ? (
         <View style={styles.center}>
           <ActivityIndicator />
           <Text>{t("offers.loading")}</Text>
-        </View>
-      ) : isError ? (
-        <View style={styles.center}>
-          <Text>{t("offers.error", { message: errorText(t, error) })}</Text>
-          <Button
-            title={t("offers.retry")}
-            onPress={() => void refetch()}
-            disabled={isRefetching}
-          />
         </View>
       ) : (
         <FlatList
@@ -78,6 +78,28 @@ export function OffersScreen() {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View style={styles.header}>
+              {/* The list is not fresh: say how old it is. Never hidden (ADR 0005). */}
+              {offers.updatedAt && (status === "updating" || status === "offline") ? (
+                <View style={styles.notice}>
+                  <Text>
+                    {t(
+                      status === "updating"
+                        ? "offers.cachedUpdating"
+                        : "offers.cachedOffline",
+                      {
+                        date: formatDateTime(offers.updatedAt, language),
+                      },
+                    )}
+                  </Text>
+                  {status === "offline" ? (
+                    <Button
+                      title={t("offers.retry")}
+                      onPress={offers.refetch}
+                      disabled={offers.isFetching}
+                    />
+                  ) : null}
+                </View>
+              ) : null}
               {mine.cards.length === 0 ? (
                 <>
                   <Text>{t("offers.hintAll")}</Text>
@@ -138,6 +160,7 @@ const styles = StyleSheet.create({
   },
   list: { padding: 16, gap: 12 },
   header: { gap: 4, paddingBottom: 4 },
+  notice: { borderWidth: 1, borderColor: "#c90", borderRadius: 8, padding: 8, gap: 4 },
   bold: { fontWeight: "600" },
   switch: { flexDirection: "row", gap: 16, justifyContent: "center" },
   link: { color: "#06c", paddingVertical: 12 },

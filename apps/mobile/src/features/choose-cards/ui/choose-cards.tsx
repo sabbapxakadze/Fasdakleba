@@ -13,7 +13,7 @@ import {
 import { useBanks } from "@/entities/bank";
 import { keepKnownCards, useMyCards } from "@/entities/my-cards";
 import { errorText } from "@/shared/api/error-text";
-import { localized, pickLanguage } from "@/shared/i18n";
+import { formatDateTime, localized, pickLanguage } from "@/shared/i18n";
 
 type Section = { bank: Bank; data: CardProduct[] };
 
@@ -25,7 +25,16 @@ export function ChooseCards() {
   const banks = useBanks();
   const mine = useMyCards();
 
-  if (banks.isPending || !mine.isLoaded) {
+  if (!banks.data) {
+    // Nothing to show yet: still loading, or the server could not be reached and nothing is saved.
+    if (banks.status === "error") {
+      return (
+        <View style={styles.center}>
+          <Text>{t("myCards.error", { message: errorText(t, banks.error) })}</Text>
+          <Button title={t("myCards.retry")} onPress={banks.refetch} />
+        </View>
+      );
+    }
     return (
       <View style={styles.center}>
         <ActivityIndicator />
@@ -33,11 +42,11 @@ export function ChooseCards() {
       </View>
     );
   }
-  if (banks.isError) {
+  if (!mine.isLoaded) {
     return (
       <View style={styles.center}>
-        <Text>{t("myCards.error", { message: errorText(t, banks.error) })}</Text>
-        <Button title={t("myCards.retry")} onPress={() => void banks.refetch()} />
+        <ActivityIndicator />
+        <Text>{t("myCards.loading")}</Text>
       </View>
     );
   }
@@ -64,6 +73,12 @@ export function ChooseCards() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text>{t("myCards.intro")}</Text>
+          {banks.updatedAt &&
+          (banks.status === "updating" || banks.status === "offline") ? (
+            <Text style={styles.small}>
+              {t("myCards.cached", { date: formatDateTime(banks.updatedAt, language) })}
+            </Text>
+          ) : null}
           <Text style={styles.bold}>{t("myCards.chosen", { count: chosen.size })}</Text>
           {mine.saveFailed ? (
             <Text style={styles.warning}>{t("myCards.saveFailed")}</Text>

@@ -1,24 +1,35 @@
-import type { OffersScope } from "@fasdakleba/contracts";
-import { useQuery } from "@tanstack/react-query";
+import { offersResponseSchema, type OffersScope } from "@fasdakleba/contracts";
+import { useMemo } from "react";
 
+import { useCachedQuery } from "@/shared/cache/use-cached-query";
 import { getApiUrl } from "@/shared/config/api-url";
 
+import { dropExpired, todayInTbilisi } from "../model/expiry";
 import { fetchOffers } from "./fetch-offers";
 
-// The chosen cards are part of the query key, so each choice is cached on its own: changing
-// the cards fetches again instead of showing the old list. `enabled` lets the screen wait
-// until the saved cards are read, so it never fetches the unfiltered list first.
-// retry: 1 = one automatic second try. The library default is 3 tries with growing pauses,
-// which on an unreachable server means about 40 seconds of "loading" before any error shows.
+// The chosen cards are part of the query key, so each choice is cached on its own in memory.
+// On the phone's storage there is one entry per view ("mine" and "all"), tagged with the cards
+// it was fetched for. `enabled` lets the screen wait until the saved cards are read, so it
+// never fetches the unfiltered list first.
 export function useOffers(
   cards: readonly string[],
   scope: OffersScope,
   enabled: boolean,
 ) {
-  return useQuery({
+  const result = useCachedQuery({
     queryKey: ["offers", scope, cards],
-    queryFn: () => fetchOffers(getApiUrl(), cards, scope),
+    fetcher: () => fetchOffers(getApiUrl(), cards, scope),
+    cacheKey: `fasdakleba.offers.${scope}`,
+    schema: offersResponseSchema,
+    tag: cards.join(","),
     enabled,
-    retry: 1,
   });
+
+  // Whatever the source, an offer that ended is not shown as current (checked on the phone).
+  const data = useMemo(
+    () =>
+      result.data ? dropExpired(result.data, todayInTbilisi(new Date())) : undefined,
+    [result.data],
+  );
+  return { ...result, data };
 }

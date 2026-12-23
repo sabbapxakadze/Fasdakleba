@@ -53,7 +53,7 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 - [x] Matching is done on the server (slice 1.4, tested there); the app sends the saved card slugs and shows which card matched. The API stops logging query strings and caller addresses before the app sends cards (done 2026-12-23, `request-logger.test.ts`)
 - [x] Offer list filtered by the user's cards (the saved slugs go to the API as ?cards=); each offer shows which of your cards it matched; "Change my cards" opens the picker again. Done 2026-12-23, slice 3.2
 - [x] 3.3b (done 2026-12-23) All offers view: a switch on the offers screen between "My cards" and "All offers" (an offer that fits one of the user's cards is marked in the all view). Needs a small API look first: all offers, with `matchedCards` filled for the cards the caller sends
-- [ ] Offline behavior ADR and the last-updated indicator
+- [x] Offline behavior: ADR 0005 and its build. The offers and the banks are saved on the phone (checked by the contract schemas on every read), shown at once with "Last updated <time>" while the server is asked, expired offers removed on the phone, a copy older than 7 days ignored. Done 2026-12-23, slice 3.4
 
 ## Phase 4 - Design pass
 

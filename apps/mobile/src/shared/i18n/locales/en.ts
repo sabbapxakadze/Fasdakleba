@@ -38,6 +38,7 @@ export const en = {
     retry: "Try again",
     empty: "No banks available.",
     sampleBank: "Sample bank, not real",
+    cached: "Showing the list saved on {{date}}.",
     saveFailed: "Could not save your choice on this phone. Try again.",
     kind: { debit: "Debit", credit: "Credit" },
   },
@@ -65,6 +66,8 @@ export const en = {
     matched: "For your card: {{names}}",
     scopeMine: "My cards",
     scopeAll: "All offers",
+    cachedUpdating: "Last updated {{date}}. Updating...",
+    cachedOffline: "No connection. Showing the list from {{date}}.",
     allHint: "All offers. The ones that fit your cards are marked.",
   },
 } as const;

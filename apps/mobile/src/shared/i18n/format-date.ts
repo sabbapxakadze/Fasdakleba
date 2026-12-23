@@ -13,6 +13,22 @@ export function formatDate(date: Date, language: Language, timeZone = "UTC"): st
   }).format(date);
 }
 
+/** Date and time, in Tbilisi time unless told otherwise: "23 December, 14:30". */
+export function formatDateTime(
+  date: Date,
+  language: Language,
+  timeZone = "Asia/Tbilisi",
+): string {
+  return new Intl.DateTimeFormat(LOCALE[language], {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone,
+  }).format(date);
+}
+
 export function isLocaleSupported(language: Language): boolean {
   return Intl.DateTimeFormat.supportedLocalesOf(LOCALE[language]).length > 0;
 }
