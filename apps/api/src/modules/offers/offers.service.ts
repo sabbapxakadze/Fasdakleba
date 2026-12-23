@@ -62,12 +62,18 @@ export function createOffersService(repository: OffersRepository, clock: () => D
             ? [{ ...card, network: cardNetworkSchema.parse(card.network) }]
             : [];
         });
-        // Asking about cards that do not exist matches nothing: no point querying offers.
-        if (cards.length === 0)
+        // Asking only for offers of cards that do not exist matches nothing: no point querying.
+        // (With scope "all" the caller still wants every offer, so the query goes on.)
+        if (cards.length === 0 && query.scope !== "all")
           return { offers: [], total: 0, limit, offset, unknownCards };
       }
 
-      const filter = { today, cardIds: cards?.map((card) => card.id) };
+      // scope "all" does not filter by card: every current offer comes back, and the cards are
+      // only used below to say which offers match.
+      const filter = {
+        today,
+        cardIds: query.scope !== "all" ? cards?.map((card) => card.id) : undefined,
+      };
       const [rows, total] = await Promise.all([
         repository.findOfferPage(filter, { limit, offset }),
         repository.countOffers(filter),

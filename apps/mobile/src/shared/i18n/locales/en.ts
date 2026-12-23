@@ -63,6 +63,9 @@ export const en = {
     changeCards: "Change my cards",
     emptyForCards: "No offers for your cards right now.",
     matched: "For your card: {{names}}",
+    scopeMine: "My cards",
+    scopeAll: "All offers",
+    allHint: "All offers. The ones that fit your cards are marked.",
   },
 } as const;
 

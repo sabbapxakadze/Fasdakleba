@@ -115,6 +115,16 @@ describe("offers URL", () => {
     expect(new URL(url).searchParams.has("limit")).toBe(false);
   });
 
+  it("scope all adds &scope=all, but only when there are cards to mark", () => {
+    expect(buildOffersUrl("http://x", ["bank-a-basic"], "all")).toBe(
+      "http://x/api/v1/offers?cards=bank-a-basic&scope=all",
+    );
+    expect(buildOffersUrl("http://x", [], "all")).toBe("http://x/api/v1/offers");
+    expect(buildOffersUrl("http://x", ["bank-a-basic"], "mine")).toBe(
+      "http://x/api/v1/offers?cards=bank-a-basic",
+    );
+  });
+
   it("fetchOffers sends the cards it is given", async () => {
     const mock = vi.fn(async () => new Response(JSON.stringify(page), { status: 200 }));
     vi.stubGlobal("fetch", mock);

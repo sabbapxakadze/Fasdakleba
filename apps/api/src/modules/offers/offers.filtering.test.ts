@@ -82,7 +82,7 @@ const bankSlugOf = (offer: { bank: "A" | "B" }) =>
   offer.bank === "A" ? "bank-a" : "bank-b";
 
 async function slugsFor(cards: string[] | undefined, limit = 100, offset = 0) {
-  const result = await service.listOffers({ cards, limit, offset });
+  const result = await service.listOffers({ cards, scope: "mine", limit, offset });
   return { ...result, slugs: result.offers.map((o) => o.slug) };
 }
 
@@ -114,6 +114,7 @@ describe("SQL filter and plain-code matching agree", () => {
 
       const { offers } = await service.listOffers({
         cards: slugs,
+        scope: "mine",
         limit: 100,
         offset: 0,
       });
@@ -148,11 +149,13 @@ describe("offers for my cards (real Postgres)", () => {
     await buildWorld();
     const forward = await service.listOffers({
       cards: ["a-visa", "a-mc"],
+      scope: "mine",
       limit: 100,
       offset: 0,
     });
     const backward = await service.listOffers({
       cards: ["a-mc", "a-visa"],
+      scope: "mine",
       limit: 100,
       offset: 0,
     });
@@ -272,6 +275,7 @@ describe("what the service asks the database for", () => {
 
     const result = await watchedService.listOffers({
       cards: undefined,
+      scope: "mine",
       limit: 2,
       offset: 0,
     });
@@ -287,7 +291,12 @@ describe("what the service asks the database for", () => {
     await buildWorld();
     const { service: watchedService, calls } = watched();
 
-    await watchedService.listOffers({ cards: undefined, limit: 10, offset: 500 });
+    await watchedService.listOffers({
+      cards: undefined,
+      scope: "mine",
+      limit: 10,
+      offset: 500,
+    });
 
     expect(calls.ruleRows).toEqual([]);
   });
@@ -296,7 +305,12 @@ describe("what the service asks the database for", () => {
     await buildWorld();
     const { service: watchedService, calls } = watched();
 
-    await watchedService.listOffers({ cards: ["ghost"], limit: 10, offset: 0 });
+    await watchedService.listOffers({
+      cards: ["ghost"],
+      scope: "mine",
+      limit: 10,
+      offset: 0,
+    });
 
     expect(calls.page).toBe(0);
     expect(calls.count).toBe(0);
@@ -306,7 +320,12 @@ describe("what the service asks the database for", () => {
     await buildWorld();
     const { service: watchedService, calls } = watched();
 
-    await watchedService.listOffers({ cards: ["a-visa"], limit: 5, offset: 0 });
+    await watchedService.listOffers({
+      cards: ["a-visa"],
+      scope: "mine",
+      limit: 5,
+      offset: 0,
+    });
 
     expect([calls.page, calls.count]).toEqual([1, 1]);
   });

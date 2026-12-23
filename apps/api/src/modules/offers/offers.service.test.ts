@@ -19,7 +19,7 @@ const pool = createPool(parseEnv(process.env), pino({ level: "silent" }));
 const db = createDatabase(pool);
 
 // Every offer, first page: what the 1.3 tests ask for.
-const ALL = { cards: undefined, limit: 100, offset: 0 };
+const ALL = { cards: undefined, scope: "mine" as const, limit: 100, offset: 0 };
 
 // 16:00 on 21 December 2026 in Tbilisi (12:00 UTC). "Today" in these tests is 2026-12-21.
 const NOON = new Date("2026-12-21T12:00:00Z");

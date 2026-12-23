@@ -1,5 +1,6 @@
 import { Link, Stack } from "expo-router";
-import { useMemo } from "react";
+import type { OffersScope } from "@fasdakleba/contracts";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -29,7 +30,10 @@ export function OffersScreen() {
   const language = pickLanguage(i18n.language);
   const mine = useMyCards();
   const banks = useBanks();
-  const offers = useOffers(mine.cards, mine.isLoaded);
+  // Which list to show. Starts on the user's own cards; the switch only appears once cards are
+  // chosen (with none, "mine" and "all" are the same list). Not saved: it is a view, not a setting.
+  const [scope, setScope] = useState<OffersScope>("mine");
+  const offers = useOffers(mine.cards, scope, mine.isLoaded);
   const { data, error, isPending, isError, refetch, isRefetching } = offers;
 
   const nameBySlug = useMemo(
@@ -83,10 +87,22 @@ export function OffersScreen() {
                 </>
               ) : (
                 <>
+                  <View style={styles.switch}>
+                    {(["mine", "all"] as const).map((option) => (
+                      <Button
+                        key={option}
+                        title={`${t(option === "mine" ? "offers.scopeMine" : "offers.scopeAll")}${scope === option ? " ✓" : ""}`}
+                        disabled={scope === option}
+                        onPress={() => setScope(option)}
+                      />
+                    ))}
+                  </View>
                   <Text style={styles.bold}>
-                    {t("offers.yourCards", {
-                      count: countKnownCards(mine.cards, data.unknownCards),
-                    })}
+                    {scope === "mine"
+                      ? t("offers.yourCards", {
+                          count: countKnownCards(mine.cards, data.unknownCards),
+                        })
+                      : t("offers.allHint")}
                   </Text>
                   <Link href="/my-cards" style={styles.link}>
                     {t("offers.changeCards")}
@@ -100,7 +116,9 @@ export function OffersScreen() {
           }
           ListEmptyComponent={
             <Text>
-              {mine.cards.length === 0 ? t("offers.empty") : t("offers.emptyForCards")}
+              {mine.cards.length === 0 || scope === "all"
+                ? t("offers.empty")
+                : t("offers.emptyForCards")}
             </Text>
           }
         />
@@ -121,6 +139,7 @@ const styles = StyleSheet.create({
   list: { padding: 16, gap: 12 },
   header: { gap: 4, paddingBottom: 4 },
   bold: { fontWeight: "600" },
+  switch: { flexDirection: "row", gap: 16, justifyContent: "center" },
   link: { color: "#06c", paddingVertical: 12 },
   small: { fontSize: 12 },
 });

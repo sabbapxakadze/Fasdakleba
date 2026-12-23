@@ -1,3 +1,4 @@
+import type { OffersScope } from "@fasdakleba/contracts";
 import { useQuery } from "@tanstack/react-query";
 
 import { getApiUrl } from "@/shared/config/api-url";
@@ -9,10 +10,14 @@ import { fetchOffers } from "./fetch-offers";
 // until the saved cards are read, so it never fetches the unfiltered list first.
 // retry: 1 = one automatic second try. The library default is 3 tries with growing pauses,
 // which on an unreachable server means about 40 seconds of "loading" before any error shows.
-export function useOffers(cards: readonly string[], enabled: boolean) {
+export function useOffers(
+  cards: readonly string[],
+  scope: OffersScope,
+  enabled: boolean,
+) {
   return useQuery({
-    queryKey: ["offers", cards],
-    queryFn: () => fetchOffers(getApiUrl(), cards),
+    queryKey: ["offers", scope, cards],
+    queryFn: () => fetchOffers(getApiUrl(), cards, scope),
     enabled,
     retry: 1,
   });

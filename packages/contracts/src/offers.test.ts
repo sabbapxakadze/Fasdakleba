@@ -76,9 +76,16 @@ describe("offersQuerySchema", () => {
   it("fills in the defaults when nothing is sent", () => {
     expect(offersQuerySchema.parse({})).toEqual({
       cards: undefined,
+      scope: "mine",
       limit: 50,
       offset: 0,
     });
+  });
+
+  it("accepts scope all, and turns away any other scope", () => {
+    expect(offersQuerySchema.parse({ scope: "all" }).scope).toBe("all");
+    expect(offersQuerySchema.safeParse({ scope: "everything" }).success).toBe(false);
+    expect(offersQuerySchema.safeParse({ scope: ["all", "mine"] }).success).toBe(false);
   });
 
   it("turns a comma-separated list into card slugs, keeping the order", () => {

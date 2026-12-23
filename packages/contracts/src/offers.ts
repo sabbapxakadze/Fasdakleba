@@ -78,6 +78,14 @@ export const offersResponseSchema = z.object({
   unknownCards: z.array(z.string().min(1)),
 });
 
+/**
+ * What `cards` is used for. "mine" (the default) returns only the offers that apply to the
+ * cards. "all" returns every current offer and still fills `matchedCards`, so an app can show
+ * everything and mark the offers that fit the user's cards.
+ */
+export const offersScopeSchema = z.enum(["mine", "all"]);
+export type OffersScope = z.infer<typeof offersScopeSchema>;
+
 export const MAX_CARDS_PER_REQUEST = 50;
 export const DEFAULT_PAGE_SIZE = 50;
 export const MAX_PAGE_SIZE = 100;
@@ -111,11 +119,13 @@ export const offersQuerySchema = z
           ),
       )
       .optional(),
+    scope: offersScopeSchema.optional(),
     limit: wholeNumber(1, MAX_PAGE_SIZE).optional(),
     offset: wholeNumber(0, 1_000_000).optional(),
   })
   .transform((query) => ({
     cards: query.cards,
+    scope: query.scope ?? ("mine" as const),
     limit: query.limit ?? DEFAULT_PAGE_SIZE,
     offset: query.offset ?? 0,
   }));

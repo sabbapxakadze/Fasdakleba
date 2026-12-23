@@ -201,6 +201,40 @@ describe("GET /api/v1/offers", () => {
     expect(res.body.total).toBe(2);
   });
 
+  it("with scope=all returns every offer and marks the ones that fit the cards", async () => {
+    await seedSampleData(db, NOW);
+    const card = "sample-bank-1-sample-premium";
+    const res = await request(offersApp).get(`/api/v1/offers?cards=${card}&scope=all`);
+    expect(res.status).toBe(200);
+    expect(offersResponseSchema.safeParse(res.body).success).toBe(true);
+    expect(res.body.total).toBe(5);
+    const matched = res.body.offers
+      .filter((o: { matchedCards: string[] }) => o.matchedCards.length > 0)
+      .map((o: { slug: string }) => o.slug)
+      .sort();
+    expect(matched).toEqual([
+      "sample-offer-pharmacy-card",
+      "sample-offer-restaurant-other",
+    ]);
+  });
+
+  it("with scope=all and only unknown cards still returns every offer, none marked", async () => {
+    await seedSampleData(db, NOW);
+    const res = await request(offersApp).get("/api/v1/offers?cards=ghost-card&scope=all");
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(5);
+    expect(res.body.unknownCards).toEqual(["ghost-card"]);
+    for (const offer of res.body.offers) expect(offer.matchedCards).toEqual([]);
+  });
+
+  it("the default scope is unchanged: only the offers for the cards", async () => {
+    await seedSampleData(db, NOW);
+    const res = await request(offersApp).get(
+      "/api/v1/offers?cards=sample-bank-1-sample-premium&scope=mine",
+    );
+    expect(res.body.total).toBe(2);
+  });
+
   it("reports a card that does not exist instead of failing", async () => {
     await seedSampleData(db, NOW);
     const res = await request(offersApp).get("/api/v1/offers?cards=ghost-card");
@@ -232,6 +266,7 @@ describe("GET /api/v1/offers", () => {
     ["limit=101", "limit"],
     ["limit=ten", "limit"],
     ["offset=-1", "offset"],
+    ["scope=everything", "scope"],
     ["cards=Bad%20Slug", "cards.0"],
     ["cards=a-card,a-card", "cards"],
     ["cards=a&cards=b", "cards"],
