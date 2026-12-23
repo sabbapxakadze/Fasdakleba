@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
+import { LanguageSwitcher } from "@/features/change-language";
+import { errorText } from "@/shared/api/error-text";
 import { fetchHealth } from "@/shared/api/fetch-health";
 import { getApiUrl } from "@/shared/config/api-url";
 
@@ -20,7 +22,7 @@ const bad = healthResponseSchema.safeParse({ status: "nope" });
 type ApiState =
   | { kind: "loading" }
   | { kind: "ok"; timestamp: string }
-  | { kind: "error"; message: string };
+  | { kind: "error"; error: unknown };
 
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -32,8 +34,7 @@ export function HomeScreen() {
       .then((health) => !cancelled && setApi({ kind: "ok", timestamp: health.timestamp }))
       .catch((error: unknown) => {
         if (cancelled) return;
-        const message = error instanceof Error ? error.message : String(error);
-        setApi({ kind: "error", message });
+        setApi({ kind: "error", error });
       });
     return () => {
       cancelled = true;
@@ -51,8 +52,10 @@ export function HomeScreen() {
           ? t("api.checking")
           : api.kind === "ok"
             ? t("api.reachable", { time: api.timestamp })
-            : t("api.failed", { message: api.message })}
+            : t("api.failed", { message: errorText(t, api.error) })}
       </Text>
+      <LanguageSwitcher />
+      <Link href="/offers">{t("home.openOffers")}</Link>
       <Link href="/glyphs">{t("home.openGlyphs")}</Link>
     </View>
   );

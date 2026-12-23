@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { formatDate } from "../src/shared/i18n/format-date";
 import { GEORGIAN_LETTERS } from "../src/shared/i18n/georgian-alphabet";
-import { pickLanguage } from "../src/shared/i18n/language";
+import {
+  parseSavedLanguage,
+  pickLanguage,
+  resolveLanguage,
+} from "../src/shared/i18n/language";
 import { en } from "../src/shared/i18n/locales/en";
 import { ka } from "../src/shared/i18n/locales/ka";
 
@@ -47,6 +51,24 @@ describe("language choice", () => {
     expect(pickLanguage("en")).toBe("en");
     expect(pickLanguage("de")).toBe("en");
     expect(pickLanguage(null)).toBe("en");
+  });
+});
+
+describe("saved language", () => {
+  it("accepts only ka and en from storage, ignoring anything else", () => {
+    expect(parseSavedLanguage("ka")).toBe("ka");
+    expect(parseSavedLanguage("en")).toBe("en");
+    expect(parseSavedLanguage("de")).toBeNull();
+    expect(parseSavedLanguage("")).toBeNull();
+    expect(parseSavedLanguage(null)).toBeNull();
+  });
+
+  it("a saved choice beats the phone language; with none, the phone decides", () => {
+    expect(resolveLanguage("en", "ka")).toBe("en");
+    expect(resolveLanguage("ka", "en")).toBe("ka");
+    expect(resolveLanguage(null, "ka")).toBe("ka");
+    expect(resolveLanguage("garbage", "ka")).toBe("ka");
+    expect(resolveLanguage(null, "fr")).toBe("en");
   });
 });
 

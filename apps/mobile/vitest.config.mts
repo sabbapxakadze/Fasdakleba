@@ -1,7 +1,9 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-// Pure Node tests only (no React Native here). Today that is the architecture-rule test;
-// component tests come later and will need their own setup.
+// Pure Node tests only (no React Native here): the architecture-rule test, translations,
+// and plain functions. The "@" alias mirrors tsconfig `paths` so tested files can use it.
 export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: { include: ["tests/**/*.test.ts"] },
 });

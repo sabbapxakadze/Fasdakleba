@@ -34,6 +34,9 @@ describe("fetchHealth", () => {
 
   it("rejects a non-200 answer", async () => {
     fakeFetch({ error: "down" }, 503);
-    await expect(fetchHealth("http://x")).rejects.toThrow("HTTP 503");
+    await expect(fetchHealth("http://x")).rejects.toMatchObject({
+      kind: "http",
+      status: 503,
+    });
   });
 });
