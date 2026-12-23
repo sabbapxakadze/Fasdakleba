@@ -12,7 +12,7 @@ Language of work: English in chat and docs. The app's user-facing text is Georgi
 
 ## Current phase
 
-Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done. Slice 0.2 (API boot and local database) is done. Slice 0.3 (tests, pre-push hook, security notes) is done, so **Phase 0 is complete**. Phase 1 (the backend domain) is complete: slices 1.1 (banks and card products), 1.2 (categories and merchants), 1.3 (offers, eligibility, expiry and permission rules) and 1.4 (offers for my cards, paging, speed) are done. Phase 2 (the app skeleton on the iPhone) is in progress: slices 2.1 (the Expo app runs on the iPhone), 2.2 (FSD folders and the layer lint rule) and 2.3 (the phone reaches the API) are done. Phase 1 comes before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0004 were approved by the owner on 2026-12-21. The data model is in ADR 0004.
+Phase 0 (foundations, no features) is in progress: slice 0.1 (workspace and contracts package) is done. Slice 0.2 (API boot and local database) is done. Slice 0.3 (tests, pre-push hook, security notes) is done, so **Phase 0 is complete**. Phase 1 (the backend domain) is complete: slices 1.1 (banks and card products), 1.2 (categories and merchants), 1.3 (offers, eligibility, expiry and permission rules) and 1.4 (offers for my cards, paging, speed) are done. Phase 2 (the app skeleton on the iPhone) is in progress: slices 2.1 (the Expo app runs on the iPhone), 2.2 (FSD folders and the layer lint rule), 2.3 (the phone reaches the API) and 2.4 (translations, Georgian glyph and date check) are done. Phase 1 comes before any iPhone app work. Everything is built and tested locally first. Hosting is added later in deploy slices (Phase 7), as in FlowDesc. The plan and ADRs 0001 to 0004 were approved by the owner on 2026-12-21. The data model is in ADR 0004.
 
 FlowDesc (`C:\Users\User\Desktop\ProjectManagement`) is the model for how this project is built. Take its rules and patterns from its `docs/adr/` and `docs/roadmap.md`; do not copy its long "Current phase" history.
 
@@ -164,7 +164,7 @@ pnpm --filter @fasdakleba/api db:seed     # fake sample banks and cards, marked 
 ```
 
 One-time local setup (Postgres role, two databases, `.env`): `docs/local-setup.md`.
-The mobile app: `cd apps/mobile` then `npx expo start --lan` (see `docs/local-setup.md`, section 5). The FSD layer rules are in the root `eslint.config.js`; `apps/mobile/tests/architecture.test.ts` proves they still catch bad imports. Import across layers with the `@/` alias (`@/shared/...`).
+The mobile app: `cd apps/mobile` then `npx expo start --lan` (see `docs/local-setup.md`, section 5). The FSD layer rules are in the root `eslint.config.js`; `apps/mobile/tests/architecture.test.ts` proves they still catch bad imports. Import across layers with the `@/` alias (`@/shared/...`). User-facing text goes through `t("key")` from `@/shared/i18n`; add every key to both `locales/en.ts` and `locales/ka.ts`.
 
 The API listens on 127.0.0.1 by default. Set `HOST=0.0.0.0` in `apps/api/.env` only when the iPhone must reach it, and add the firewall rule and `apps/mobile/.env` (`docs/local-setup.md`, section 6).
 

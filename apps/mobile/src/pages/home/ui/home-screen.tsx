@@ -1,5 +1,7 @@
 import { healthResponseSchema } from "@fasdakleba/contracts";
+import { Link } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { fetchHealth } from "@/shared/api/fetch-health";
@@ -21,6 +23,7 @@ type ApiState =
   | { kind: "error"; message: string };
 
 export function HomeScreen() {
+  const { t } = useTranslation();
   const [api, setApi] = useState<ApiState>({ kind: "loading" });
 
   useEffect(() => {
@@ -39,18 +42,18 @@ export function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Fasdakleba</Text>
-      <Text>Hello from the iPhone</Text>
-      <Text>Zod accepts a valid sample: {String(sample.success)}</Text>
-      <Text>Zod rejects a bad sample: {String(!bad.success)}</Text>
+      <Text style={styles.title}>{t("home.title")}</Text>
+      <Text>{t("home.hello")}</Text>
+      <Text>{t("home.zodAccepts", { value: String(sample.success) })}</Text>
+      <Text>{t("home.zodRejects", { value: String(!bad.success) })}</Text>
       <Text>
-        API:{" "}
         {api.kind === "loading"
-          ? "checking..."
+          ? t("api.checking")
           : api.kind === "ok"
-            ? `reachable (server time ${api.timestamp})`
-            : `failed - ${api.message}`}
+            ? t("api.reachable", { time: api.timestamp })
+            : t("api.failed", { message: api.message })}
       </Text>
+      <Link href="/glyphs">{t("home.openGlyphs")}</Link>
     </View>
   );
 }

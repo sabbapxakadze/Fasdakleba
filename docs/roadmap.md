@@ -43,7 +43,7 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 - [x] Expo app starts on the owner's iPhone through Expo Go (a "hello" screen; Zod from the contracts package runs on the phone). Done 2026-12-23, slice 2.1
 - [x] The phone reaches the local API on the PC's network address (firewall rule for port 4000 on the local subnet only, Postgres restricted to localhost). Done 2026-12-23, slice 2.3. Plain http worked from Expo Go on the owner's iPhone
 - [x] `eslint-plugin-boundaries` enforcing the FSD layers; a deliberate bad import is proven to fail the build (slice 2.2, 2026-12-23; permanent test in `apps/mobile/tests`)
-- [ ] Translation layer (Georgian and English) and a font check that Georgian glyphs render
+- [x] Translation layer (Georgian and English, follows the phone language) and a check that the system font draws all 33 Georgian letters and Hermes formats Georgian dates. Done 2026-12-23, slice 2.4. The Georgian strings are unverified until a native speaker reads them; the font choice stays in Phase 4
 - [ ] One screen: the list of offers from the API, with loading and error states
 
 ## Phase 3 - Personalization (on the device)
