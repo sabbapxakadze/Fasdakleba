@@ -1,8 +1,11 @@
 import { healthResponseSchema } from "@fasdakleba/contracts";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-// Slice 2.1 proof: the phone runs Zod from the shared contracts package. The sample below is
-// parsed on the device; nothing is fetched yet (the network test is slice 2.3).
+import { fetchHealth } from "@/shared/api/fetch-health";
+import { getApiUrl } from "@/shared/config/api-url";
+
+// Slice 2.1 proof: the phone runs Zod from the shared contracts package.
 const sample = healthResponseSchema.safeParse({
   status: "ok",
   service: "fasdakleba-api",
@@ -10,18 +13,55 @@ const sample = healthResponseSchema.safeParse({
 });
 const bad = healthResponseSchema.safeParse({ status: "nope" });
 
+// Slice 2.3 proof: the phone calls the API on the PC. Plain useState is enough for one call;
+// TanStack Query (loading, error, retry, cache) arrives with the offers screen in slice 2.5.
+type ApiState =
+  | { kind: "loading" }
+  | { kind: "ok"; timestamp: string }
+  | { kind: "error"; message: string };
+
 export function HomeScreen() {
+  const [api, setApi] = useState<ApiState>({ kind: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchHealth(getApiUrl())
+      .then((health) => !cancelled && setApi({ kind: "ok", timestamp: health.timestamp }))
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const message = error instanceof Error ? error.message : String(error);
+        setApi({ kind: "error", message });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Fasdakleba</Text>
       <Text>Hello from the iPhone</Text>
       <Text>Zod accepts a valid sample: {String(sample.success)}</Text>
       <Text>Zod rejects a bad sample: {String(!bad.success)}</Text>
+      <Text>
+        API:{" "}
+        {api.kind === "loading"
+          ? "checking..."
+          : api.kind === "ok"
+            ? `reachable (server time ${api.timestamp})`
+            : `failed - ${api.message}`}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    padding: 16,
+  },
   title: { fontSize: 28, fontWeight: "600" },
 });

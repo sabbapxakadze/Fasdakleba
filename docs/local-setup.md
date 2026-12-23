@@ -56,3 +56,20 @@ npx expo start --lan
 ```
 
 In Expo Go choose "Enter URL manually" and type the `exp://...:8081` address the terminal prints (or scan the QR code). Stop the server with Ctrl+C.
+
+## 6. Let the iPhone reach the API on your PC
+
+Needed once per working session on a trusted network. The phone cannot use `127.0.0.1` (that is the phone itself), so the app calls your PC's LAN address.
+
+1. Find the PC's address with `ipconfig` (the IPv4 address of your Ethernet or Wi-Fi adapter).
+2. `apps/api/.env`: set `HOST=0.0.0.0` so the API listens on the network, not only on the PC. It is read-only with sample data, but anyone on the same network can then reach it.
+3. `apps/mobile/.env` (untracked; copy `.env.example`): set `EXPO_PUBLIC_API_URL=http://<that address>:4000`. Expo copies `EXPO_PUBLIC_*` values into the bundle, so never put a secret there. After changing it, start Expo with `--clear`.
+4. Windows blocks incoming connections by default. In an administrator PowerShell, allow only port 4000 and only from your own subnet:
+
+```powershell
+New-NetFirewallRule -DisplayName "Fasdakleba API dev (4000)" -Direction Inbound -Protocol TCP -LocalPort 4000 -RemoteAddress LocalSubnet -Action Allow -Profile Public,Private
+```
+
+Remove it when you stop working: `Remove-NetFirewallRule -DisplayName "Fasdakleba API dev (4000)"`. Also set `HOST=127.0.0.1` again. 5. Postgres should not listen on the network. In `C:\Program Files\PostgreSQL\16\data\postgresql.conf` set `listen_addresses = 'localhost'`, then `Restart-Service postgresql-x64-16` (administrator). 6. Start the API (`pnpm --filter @fasdakleba/api dev`), then Expo. The home screen shows `API: reachable` when it works.
+
+If the phone says "failed": a timeout points to the firewall or a different network; a "network request failed" message may mean iOS blocks plain `http` (not seen so far).
