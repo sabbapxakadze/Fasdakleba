@@ -50,7 +50,7 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 
 - [ ] Onboarding: choose banks, then card types per bank (Premium, Basic and so on)
 - [ ] Choices stored on the device only; no account
-- [ ] Pure matching function (user cards -> applicable offers), unit tested
+- [ ] Matching is done on the server (slice 1.4, tested there); the app sends the saved card slugs and shows which card matched. The API stops logging query strings and caller addresses before the app sends cards (done 2026-12-23, `request-logger.test.ts`)
 - [ ] Offer list filtered by the user's cards; a way to edit choices later
 - [ ] Offline behavior ADR and the last-updated indicator
 
