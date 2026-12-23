@@ -1,0 +1,77 @@
+# 0006 - Visual direction
+
+Status: Accepted - 2026-12-24 (owner chose "A + C" with the Pomegranate accent after two prototype rounds and an Impeccable critique)
+
+## Context
+
+Phases 0 to 3 built the app with deliberately plain screens. Phase 4 gives it a look. The rules that already exist (CLAUDE.md, ADR 0003, PRODUCT.md) and must hold:
+
+- Two token tiers (primitives, semantic), semantic only in components, dark mode redefines the semantic tier only.
+- Georgian and English are equal. The fonts must draw all 33 Georgian letters, verified.
+- Contrast is measured: text 4.5:1, borders, icons and focus 3:1, in both themes.
+- No bank logos or card images until the banks answer in writing (ADR 0003). The design must work without them.
+- The look must not read as a generic AI-made app.
+
+How the decision was made (the same way as FlowDesc ADR 0013: compare in a throwaway prototype, then choose):
+
+- **Round 1** (three directions: Paper, Signal, Market) was rejected by the owner as generic and heavy: everything bold, a red sample label on every card, and three colour swaps of one layout.
+- **Round 2** used one shared layout and three clear references: A "Clean" (Apple-style grouped lists), B "Quiet" (Harvey-style ivory, serif, hairlines) and C "Flow" (FlowDesc-style grey, bordered cards, solid segmented control). The owner chose A with parts of C.
+- **Impeccable critique of the real app** (design review only, 24/40, 3 P1 and 6 P2 findings, saved in `apps/mobile/.impeccable/critique/`) gave the baseline that Phase 4 must improve. Impeccable's advice is input, not authority.
+- **Accent round:** three accents were tried in the prototype (Pomegranate, Terracotta, Cobalt). The owner chose Pomegranate.
+
+The prototype is `docs/design/direction-prototype.html`. It is an HTML approximation on a PC, not the iPhone.
+
+## Decision
+
+1. **Structure (from A, Apple-style).** A neutral grey page with white grouped surfaces, a large bold title, a bottom tab bar with two sections (Offers, My cards), and iOS-style grouped lists for choosing cards. **Offers is the first screen.** The developer proof page (Zod true/true, server time, Georgian glyph check) moves off the home route to a hidden screen.
+2. **Surface details (from C).** A solid segmented control for "My cards / All offers", a tinted chip for the benefit ("5% cashback") at the top of each offer, bordered cards with a 14 pt radius.
+3. **Offer card anatomy.** Sample tag (quiet, not red), a merchant icon tile and the benefit chip, the title, one "bank - shop" line, a "For your card" line with a small card picture, then a footer: until date, last verified date, Source link. Freshness stays visible, as before.
+4. **Accent: Pomegranate.** One accent, used for selection, the active segment and tab, links and the benefit chip. It is rare on purpose (action and state, not decoration). The pomegranate is a Georgian symbol of abundance, which fits "benefit".
+5. **Neutrals** are plain grey with no tint, so the accent carries the identity.
+6. **Pictures.** Card and merchant pictures are placeholders we draw: flat generic card art by tier (Basic grey, Premium ink navy, Gold ochre, independent of the accent) and a category icon tile. If a bank allows its images, they replace the placeholders. If not, the placeholders stay as the permanent design.
+7. **Font:** Noto Sans Georgian is the candidate used in the prototype (all 33 Georgian letters measured, OFL 1.1). The final font, weights and bundle size are decided in slice 4.2 on the iPhone. Titles and body use one family.
+8. **Dark mode from the start**, designed on its own (accent lightens, surfaces step up in lightness), not inverted.
+
+### Values (calculated in the prototype, not measured on a device)
+
+| Role                          | Light   | Dark    |
+| ----------------------------- | ------- | ------- |
+| page                          | #F2F2F4 | #0A0A0B |
+| surface                       | #FFFFFF | #1A1A1D |
+| bar                           | #F9F9FB | #111113 |
+| fill (segment track)          | #E4E4E8 | #26262A |
+| text                          | #111113 | #F5F5F7 |
+| text muted                    | #5B5B63 | #A1A1AA |
+| border (hairline)             | #E6E6EA | #2C2C31 |
+| border strong (radio edge)    | #85858F | #77777F |
+| accent                        | #A61E3C | #F0788F |
+| accent soft (chip background) | #FBE9ED | #3A141D |
+| text on accent                | #FFFFFF | #3A0A14 |
+| link / accent text            | #A61E3C | #F59BAD |
+
+| Pair                       | Light | Dark               |
+| -------------------------- | ----- | ------------------ |
+| accent on page             | 6.5:1 | 7.3:1 (on #0A0A0B) |
+| accent on surface or white | 7.3:1 | 6.4:1              |
+| accent text on accent soft | 6.3:1 | 6.0:1              |
+| link on surface            | 7.3:1 | 8.4:1              |
+| text on accent             | 7.3:1 | 6.3:1              |
+
+All are above 4.5:1. The other pairs (muted text, sample tag, tab bar, segmented control) were also calculated in the prototype with no failure shown. These numbers move to a script that fails the build in slice 4.3.
+
+## Consequences and known limits
+
+- **Accent near error red.** Pomegranate is close to the usual error colour. Errors and warnings must therefore never rely on colour alone (icon plus text), and slice 4.3 chooses a danger colour that is clearly different in hue and lightness from the accent and checks it. This was not designed yet.
+- **The sample tag stays amber** (#92400E on #FEF3C7; dark #FCD34D on #3A2F0B) so it does not read as an error or as an accent.
+- **Platform rules.** Impeccable's iOS rules prefer system components and San Francisco. San Francisco has no Georgian that I could verify, so the Georgian-capable font must carry body text. This is checked in 4.2, not assumed.
+- **Icons.** The prototype's icons are hand-drawn paths in the Lucide style. The real set is chosen in 4.2, and `lucide-react-native` plus `react-native-svg` must be verified in Expo Go first.
+- **Navigation change.** The tab bar and the new first screen change the route structure. It is built in slice 4.6, with the contract and tests updated.
+- **Search by shop** (the quick check in front of a till) is not part of Phase 4. It is the "Search and categories" item in Phase 5, and the offers screen leaves room for a search field.
+- **Not checked:** the iPhone itself, Georgian text overflow on narrow screens, large system text, a screen reader, motion, and the English view of the other accents.
+- **If the owner changes the accent later,** it is an edit of the token values and a re-run of the contrast check, never a component change.
+
+## Open questions
+
+- The final font and icon set (slice 4.2).
+- The danger colour and its pair of tokens (slice 4.3).
+- Whether to use real bank images if a bank allows them (ADR 0003).

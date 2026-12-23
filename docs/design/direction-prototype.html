@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fasdakleba - three visual directions (prototype 2)</title>
+    <!--
+      A THROWAWAY prototype for slice 4.1 (second round). It exists so the owner can compare looks with
+      the app's REAL Georgian and English strings and the REAL sample offers, in light and dark, before
+      any app code changes. Not the app: HTML approximations on a PC browser, fonts are candidates.
+      All offers are sample data. No network request: fonts are files in docs/design/fonts.
+
+      Round 2 changes, after feedback that round 1 looked like generic AI output: one shared layout
+      system (8-point spacing, one type scale, one card anatomy), much less weight and colour, the
+      "sample" label as a quiet tag instead of red bold on every card, grouped lists and a tab bar like
+      iOS, and three directions that are each a clear reference instead of three colour swaps:
+        A "Clean"  - Apple-style grouped lists, big title, FlowDesc's teal on neutral grey.
+        B "Quiet"  - Harvey-style: ivory, near-black, a serif title, hairlines instead of boxes.
+        C "Flow"   - FlowDesc-style: neutral grey, white bordered cards, teal segmented control.
+      Semantic variables per direction and theme; screens use only those.
+    -->
+    <style>
+      @font-face {
+        font-family: "Noto Serif Georgian";
+        src: url("fonts/noto-serif-georgian-georgian-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        unicode-range: U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F;
+      }
+      @font-face {
+        font-family: "Noto Serif Georgian";
+        src: url("fonts/noto-serif-georgian-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+2000-206F, U+20AC, U+2122, U+2212;
+      }
+      @font-face {
+        font-family: "Noto Sans Georgian";
+        src: url("fonts/noto-sans-georgian-georgian-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        unicode-range: U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F;
+      }
+      @font-face {
+        font-family: "Noto Sans Georgian";
+        src: url("fonts/noto-sans-georgian-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+2000-206F, U+20AC, U+2122, U+2212;
+      }
+      @font-face {
+        font-family: "FiraGO";
+        src: url("fonts/firago-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "FiraGO";
+        src: url("fonts/firago-latin-600-normal.woff2") format("woff2");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "FiraGO";
+        src: url("fonts/firago-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+
+      /* ---- page around the phones ---- */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 32px 64px;
+        background: #e9e9ec;
+        color: #18181b;
+        font:
+          15px/1.5 "Noto Sans Georgian",
+          system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0 0 6px;
+        letter-spacing: -0.01em;
+      }
+      .intro {
+        max-width: 760px;
+        margin: 0 0 20px;
+        color: #52525b;
+      }
+      .controls {
+        margin: 0 0 40px;
+        display: inline-flex;
+        padding: 3px;
+        background: #d9d9de;
+        border-radius: 10px;
+      }
+      .controls button {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 6px 16px;
+        border: 0;
+        background: transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        color: #3f3f46;
+      }
+      .controls button[aria-pressed="true"] {
+        background: #fff;
+        color: #18181b;
+        box-shadow: 0 1px 2px #0002;
+      }
+      .direction {
+        margin: 0 0 64px;
+      }
+      .direction > h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 4px;
+      }
+      .direction > p {
+        margin: 0 0 20px;
+        max-width: 760px;
+        color: #52525b;
+        font-size: 14px;
+      }
+      .row {
+        display: flex;
+        gap: 24px;
+        overflow-x: auto;
+        padding: 4px 4px 16px;
+      }
+      .phone {
+        flex: 0 0 auto;
+        width: 320px;
+      }
+      .phone > .label {
+        font-size: 12px;
+        margin: 0 0 8px;
+        color: #71717a;
+      }
+      details.contrast {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #52525b;
+      }
+      details.contrast summary {
+        cursor: pointer;
+      }
+      .tokens {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-top: 6px;
+      }
+      .tokens span {
+        white-space: nowrap;
+      }
+      .fail {
+        color: #b91c1c;
+        font-weight: 700;
+      }
+
+      /* ---- one shared screen anatomy, semantic variables only ---- */
+      .screen {
+        width: 320px;
+        height: 720px;
+        border-radius: 40px;
+        border: 1px solid var(--frame);
+        box-shadow:
+          0 1px 2px #0001,
+          0 16px 40px -16px #0004;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-page);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .status {
+        flex: none;
+        height: 44px;
+        padding: 14px 28px 0;
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: "Noto Sans Georgian", system-ui, sans-serif;
+      }
+      .batt {
+        width: 22px;
+        height: 11px;
+        border: 1.5px solid var(--text);
+        border-radius: 3.5px;
+        position: relative;
+        margin-top: 3px;
+        opacity: 0.85;
+      }
+      .batt::after {
+        content: "";
+        position: absolute;
+        inset: 1.5px 5px 1.5px 1.5px;
+        background: var(--text);
+        border-radius: 1px;
+      }
+      .head {
+        flex: none;
+        padding: 6px 20px 12px;
+      }
+      .head h1 {
+        margin: 0;
+        font-family: var(--font-title);
+        font-size: var(--title-size);
+        font-weight: var(--title-weight);
+        letter-spacing: -0.015em;
+        line-height: 1.2;
+      }
+      .content {
+        flex: 1;
+        overflow: hidden;
+        padding: 0 16px;
+        display: flex;
+        flex-direction: column;
+      }
+      .tabbar {
+        flex: none;
+        height: 84px;
+        padding-top: 8px;
+        display: flex;
+        background: var(--bg-bar);
+        border-top: 1px solid var(--border);
+      }
+      .tab {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+      .tab.on {
+        color: var(--tab-active);
+      }
+      .homebar {
+        position: absolute;
+        left: 50%;
+        bottom: 8px;
+        width: 108px;
+        height: 4px;
+        margin-left: -54px;
+        border-radius: 2px;
+        background: var(--text);
+        opacity: 0.8;
+      }
+      svg.i {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      svg.i.s {
+        width: 15px;
+        height: 15px;
+      }
+
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+        padding: 0 4px 10px;
+      }
+      .seg {
+        display: flex;
+        padding: 3px;
+        background: var(--bg-fill);
+        border-radius: var(--r-seg);
+        margin-bottom: 14px;
+      }
+      .seg > div {
+        flex: 1;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-muted);
+        border-radius: calc(var(--r-seg) - 3px);
+        line-height: 1.2;
+      }
+      .seg > div.on {
+        background: var(--seg-bg);
+        color: var(--seg-fg);
+        box-shadow: var(--seg-shadow);
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--text-muted);
+        padding: 0 4px;
+        margin-bottom: 4px;
+      }
+      .change {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 4px;
+        color: var(--text-link);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .crow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .count {
+        font-size: 12px;
+        color: var(--text-muted);
+        padding: 0 4px;
+      }
+
+      .offer {
+        background: var(--bg-surface);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r-card);
+        padding: 16px;
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--sample-fg);
+        margin-bottom: 8px;
+        line-height: 1.3;
+      }
+      .benefit {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+      .bnum {
+        font-family: var(--font-num);
+        font-size: var(--num-size);
+        font-weight: var(--num-weight);
+        color: var(--num);
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .bword {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .bword.solo {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--num);
+      }
+      .otitle {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .sub {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .fit {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--fit);
+      }
+      .foot {
+        margin-top: 12px;
+        padding-top: 4px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        min-height: 52px;
+      }
+      .foot .until {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .foot .ver {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .src {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        min-height: 44px;
+        color: var(--text-link);
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .gtitle {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 18px 4px 8px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .gtitle b {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 15px;
+      }
+      .gtitle span {
+        font-size: 11px;
+      }
+      .group {
+        background: var(--bg-surface);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r-card);
+        overflow: hidden;
+      }
+      .prow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        padding: 8px 16px;
+      }
+      .prow + .prow {
+        border-top: 1px solid var(--border);
+      }
+      .prow > div:nth-child(2) {
+        min-width: 0;
+        flex: 1;
+      }
+      .pname {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .radio {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--r-radio);
+        border: 1.5px solid var(--border-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-on-accent);
+        flex: none;
+      }
+      .radio.on {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .radio svg {
+        width: 15px;
+        height: 15px;
+        stroke-width: 2.5;
+      }
+      .lead {
+        font-size: 14px;
+        color: var(--text-muted);
+        padding: 0 4px 4px;
+      }
+      .lead + .chosen {
+        padding: 0 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* =====================================================
+         A "Clean": Apple-style grouped surfaces, big title, FlowDesc teal on neutral grey
+         ===================================================== */
+      .dir-a {
+        --font-ui: "Noto Sans Georgian", system-ui, sans-serif;
+        --font-title: "Noto Sans Georgian", system-ui, sans-serif;
+        --font-num: "Noto Sans Georgian", system-ui, sans-serif;
+        --title-size: 30px;
+        --title-weight: 700;
+        --num-size: 28px;
+        --num-weight: 600;
+        --r-card: 16px;
+        --r-seg: 10px;
+        --r-radio: 50%;
+        --card-border: transparent;
+      }
+      .dir-a.light {
+        --frame: #d4d4d8;
+        --bg-page: #f2f2f4;
+        --bg-surface: #ffffff;
+        --bg-bar: #f9f9fb;
+        --bg-fill: #e4e4e8;
+        --text: #111113;
+        --text-muted: #5b5b63;
+        --border: #e6e6ea;
+        --border-strong: #85858f;
+        --accent: #0f766e;
+        --accent-soft: #e3f3f0;
+        --text-on-accent: #ffffff;
+        --text-link: #0f766e;
+        --num: #0f766e;
+        --fit: #0f766e;
+        --tab-active: #0f766e;
+        --sample-fg: #92400e;
+        --sample-bg: #fef3c7;
+        --sample-border: transparent;
+        --seg-bg: #ffffff;
+        --seg-fg: #111113;
+        --seg-shadow: 0 1px 3px #0002;
+      }
+      .dir-a.dark {
+        --frame: #2c2c31;
+        --bg-page: #0a0a0b;
+        --bg-surface: #1a1a1d;
+        --bg-bar: #111113;
+        --bg-fill: #26262a;
+        --text: #f5f5f7;
+        --text-muted: #a1a1aa;
+        --border: #2c2c31;
+        --border-strong: #77777f;
+        --accent: #2dd4bf;
+        --accent-soft: #12302d;
+        --text-on-accent: #04201c;
+        --text-link: #5eead4;
+        --num: #5eead4;
+        --fit: #5eead4;
+        --tab-active: #5eead4;
+        --sample-fg: #fcd34d;
+        --sample-bg: #3a2f0b;
+        --sample-border: transparent;
+        --seg-bg: #3b3b41;
+        --seg-fg: #ffffff;
+        --seg-shadow: none;
+      }
+
+      /* =====================================================
+         B "Quiet": Harvey-style. Ivory, near-black, serif title, hairlines instead of boxes
+         ===================================================== */
+      .dir-b {
+        --font-ui: "Noto Sans Georgian", system-ui, sans-serif;
+        --font-title: "Noto Serif Georgian", Georgia, serif;
+        --font-num: "Noto Serif Georgian", Georgia, serif;
+        --title-size: 32px;
+        --title-weight: 500;
+        --num-size: 34px;
+        --num-weight: 400;
+        --r-card: 0px;
+        --r-seg: 0px;
+        --r-radio: 50%;
+        --card-border: transparent;
+      }
+      .dir-b.light {
+        --frame: #d9d5ca;
+        --bg-page: #faf8f4;
+        --bg-surface: #faf8f4;
+        --bg-bar: #faf8f4;
+        --bg-fill: #efece4;
+        --text: #16150f;
+        --text-muted: #67635a;
+        --border: #e2ddd2;
+        --border-strong: #8a8579;
+        --accent: #16150f;
+        --accent-soft: #efece4;
+        --text-on-accent: #faf8f4;
+        --text-link: #1f4a3a;
+        --num: #16150f;
+        --fit: #1f4a3a;
+        --tab-active: #16150f;
+        --sample-fg: #67635a;
+        --sample-bg: transparent;
+        --sample-border: #cfc9bb;
+        --seg-bg: transparent;
+        --seg-fg: #16150f;
+        --seg-shadow: none;
+      }
+      .dir-b.dark {
+        --frame: #2a2926;
+        --bg-page: #0f0f0e;
+        --bg-surface: #0f0f0e;
+        --bg-bar: #0f0f0e;
+        --bg-fill: #1c1c1a;
+        --text: #f1efe8;
+        --text-muted: #a39f94;
+        --border: #2a2926;
+        --border-strong: #77736a;
+        --accent: #f1efe8;
+        --accent-soft: #1c1c1a;
+        --text-on-accent: #0f0f0e;
+        --text-link: #9fd3bb;
+        --num: #f1efe8;
+        --fit: #9fd3bb;
+        --tab-active: #f1efe8;
+        --sample-fg: #a39f94;
+        --sample-bg: transparent;
+        --sample-border: #3d3b36;
+        --seg-bg: transparent;
+        --seg-fg: #f1efe8;
+        --seg-shadow: none;
+      }
+      .dir-b .head {
+        padding-top: 12px;
+        padding-bottom: 18px;
+      }
+      .dir-b .seg {
+        background: none;
+        padding: 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 18px;
+      }
+      .dir-b .seg > div {
+        border-radius: 0;
+        margin-bottom: -1px;
+        border-bottom: 1.5px solid transparent;
+      }
+      .dir-b .seg > div.on {
+        border-bottom-color: var(--text);
+        font-weight: 600;
+      }
+      .dir-b .offer {
+        background: none;
+        padding: 20px 4px;
+        margin: 0;
+        border: 0;
+        border-top: 1px solid var(--border);
+      }
+      .dir-b .group {
+        background: none;
+        border: 0;
+        border-top: 1px solid var(--border);
+      }
+      .dir-b .prow {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+      .dir-b .gtitle {
+        padding-top: 22px;
+      }
+      .dir-b .gtitle b {
+        font-family: var(--font-title);
+        font-weight: 500;
+        font-size: 18px;
+      }
+      .dir-b .radio {
+        border-radius: 2px;
+      }
+      .dir-b .src,
+      .dir-b .change {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+      .dir-b .tabbar {
+        border-top-color: var(--border);
+      }
+
+      /* =====================================================
+         C "Flow": FlowDesc-style. Neutral grey, white bordered cards, teal segmented control
+         ===================================================== */
+      .dir-c {
+        --font-ui: "FiraGO", "Noto Sans Georgian", system-ui, sans-serif;
+        --font-title: "FiraGO", "Noto Sans Georgian", system-ui, sans-serif;
+        --font-num: "FiraGO", "Noto Sans Georgian", system-ui, sans-serif;
+        --title-size: 24px;
+        --title-weight: 600;
+        --num-size: 20px;
+        --num-weight: 600;
+        --r-card: 12px;
+        --r-seg: 10px;
+        --r-radio: 6px;
+      }
+      .dir-c.light {
+        --frame: #d4d4d8;
+        --bg-page: #f4f4f5;
+        --bg-surface: #ffffff;
+        --bg-bar: #ffffff;
+        --bg-fill: #e4e4e7;
+        --text: #18181b;
+        --text-muted: #52525b;
+        --border: #e4e4e7;
+        --card-border: #e4e4e7;
+        --border-strong: #858590;
+        --accent: #0f766e;
+        --accent-soft: #e3f3f0;
+        --text-on-accent: #ffffff;
+        --text-link: #0f766e;
+        --num: #0f766e;
+        --fit: #0f766e;
+        --tab-active: #0f766e;
+        --sample-fg: #92400e;
+        --sample-bg: #fef3c7;
+        --sample-border: transparent;
+        --seg-bg: #0f766e;
+        --seg-fg: #ffffff;
+        --seg-shadow: none;
+      }
+      .dir-c.dark {
+        --frame: #27272a;
+        --bg-page: #09090b;
+        --bg-surface: #18181b;
+        --bg-bar: #18181b;
+        --bg-fill: #27272a;
+        --text: #fafafa;
+        --text-muted: #a1a1aa;
+        --border: #27272a;
+        --card-border: #27272a;
+        --border-strong: #71717a;
+        --accent: #2dd4bf;
+        --accent-soft: #12302d;
+        --text-on-accent: #04201c;
+        --text-link: #5eead4;
+        --num: #5eead4;
+        --fit: #5eead4;
+        --tab-active: #5eead4;
+        --sample-fg: #fcd34d;
+        --sample-bg: #3a2f0b;
+        --sample-border: transparent;
+        --seg-bg: #2dd4bf;
+        --seg-fg: #04201c;
+        --seg-shadow: none;
+      }
+      .dir-c .benefit {
+        align-self: flex-start;
+        background: var(--accent-soft);
+        padding: 4px 10px;
+        border-radius: 8px;
+        margin-bottom: 6px;
+      }
+      .dir-c .bword {
+        color: var(--num);
+        font-weight: 600;
+      }
+      .dir-c .head {
+        padding-bottom: 14px;
+      }
+
+      /* ===== Mix: A's structure and softness with C's solid teal segment, benefit chip and bordered cards ===== */
+      .dir-m {
+        --r-card: 14px;
+      }
+      .dir-m.light {
+        --card-border: #e4e4e7;
+        --seg-bg: #0f766e;
+        --seg-fg: #ffffff;
+        --seg-shadow: none;
+      }
+      .dir-m.dark {
+        --card-border: #2c2c31;
+        --seg-bg: #2dd4bf;
+        --seg-fg: #04201c;
+        --seg-shadow: none;
+      }
+      .dir-m .benefit {
+        background: var(--accent-soft);
+        padding: 4px 10px;
+        border-radius: 8px;
+        margin: 0;
+      }
+      .dir-m .bnum {
+        font-size: 22px;
+      }
+      .dir-m .bword {
+        color: var(--num);
+        font-weight: 600;
+      }
+      .otop {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .mtile {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--bg-fill);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mtile svg {
+        width: 22px;
+        height: 22px;
+      }
+      /* Placeholder card art. Real bank card images are NOT used until the banks answer (ADR 0003). */
+      .cardart {
+        width: 52px;
+        height: 33px;
+        flex: none;
+        border-radius: 6px;
+        position: relative;
+        background: var(--tier);
+        box-shadow: inset 0 0 0 1px #ffffff26;
+      }
+      .cardart::before {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 8px;
+        width: 9px;
+        height: 7px;
+        border-radius: 2px;
+        background: #ffffffd9;
+      }
+      .cardart b {
+        position: absolute;
+        right: 5px;
+        bottom: 3px;
+        font-size: 7px;
+        letter-spacing: 0.04em;
+        color: #fff;
+        font-weight: 700;
+        font-family: "Noto Sans Georgian", system-ui, sans-serif;
+      }
+      .cardart.mini {
+        width: 30px;
+        height: 19px;
+        border-radius: 4px;
+      }
+      .cardart.mini::before {
+        left: 4px;
+        top: 5px;
+        width: 6px;
+        height: 4px;
+        border-radius: 1px;
+      }
+      .cardart.mini b {
+        display: none;
+      }
+      .tier-basic {
+        --tier: #62626b;
+      }
+      .tier-premium {
+        --tier: #2c3550;
+      }
+      .tier-gold {
+        --tier: #8a6508;
+      }
+      .fit .cardart {
+        margin-right: 2px;
+      }
+
+      body.acc-pom .dir-m.light {
+        --accent: #a61e3c;
+        --accent-soft: #fbe9ed;
+        --text-on-accent: #ffffff;
+        --text-link: #a61e3c;
+        --num: #a61e3c;
+        --fit: #a61e3c;
+        --tab-active: #a61e3c;
+        --seg-bg: #a61e3c;
+        --seg-fg: #ffffff;
+      }
+      body.acc-pom .dir-m.dark {
+        --accent: #f0788f;
+        --accent-soft: #3a141d;
+        --text-on-accent: #3a0a14;
+        --text-link: #f59bad;
+        --num: #f59bad;
+        --fit: #f59bad;
+        --tab-active: #f59bad;
+        --seg-bg: #f0788f;
+        --seg-fg: #3a0a14;
+      }
+      body.acc-ter .dir-m.light {
+        --accent: #a8481f;
+        --accent-soft: #fbebe2;
+        --text-on-accent: #ffffff;
+        --text-link: #a8481f;
+        --num: #a8481f;
+        --fit: #a8481f;
+        --tab-active: #a8481f;
+        --seg-bg: #a8481f;
+        --seg-fg: #ffffff;
+      }
+      body.acc-ter .dir-m.dark {
+        --accent: #f0a27a;
+        --accent-soft: #3a2218;
+        --text-on-accent: #2e1306;
+        --text-link: #f4b895;
+        --num: #f4b895;
+        --fit: #f4b895;
+        --tab-active: #f4b895;
+        --seg-bg: #f0a27a;
+        --seg-fg: #2e1306;
+      }
+      body.acc-cob .dir-m.light {
+        --accent: #2a44c4;
+        --accent-soft: #e6eafb;
+        --text-on-accent: #ffffff;
+        --text-link: #2a44c4;
+        --num: #2a44c4;
+        --fit: #2a44c4;
+        --tab-active: #2a44c4;
+        --seg-bg: #2a44c4;
+        --seg-fg: #ffffff;
+      }
+      body.acc-cob .dir-m.dark {
+        --accent: #8fa3ff;
+        --accent-soft: #1b2347;
+        --text-on-accent: #0c1330;
+        --text-link: #a9b8ff;
+        --num: #a9b8ff;
+        --fit: #a9b8ff;
+        --tab-active: #a9b8ff;
+        --seg-bg: #8fa3ff;
+        --seg-fg: #0c1330;
+      }
+      #accents {
+        margin-left: 16px;
+      }
+    </style>
+  </head>
+  <body class="acc-pom">
+    <h1>Fasdakleba - visual direction, round 3 (A + C, with card pictures)</h1>
+    <p class="intro">
+      Throwaway prototype, real Georgian and English text, sample offers only. Each
+      direction is one clear reference with its own light and dark theme. Switch the
+      language below.
+    </p>
+    <div class="controls">
+      <button id="lang-ka" aria-pressed="true">ქართული</button>
+      <button id="lang-en" aria-pressed="false">English</button>
+    </div>
+    <div class="controls" id="accents">
+      <button data-acc="" aria-pressed="false">Teal (FlowDesc)</button>
+      <button data-acc="acc-pom" aria-pressed="true">Pomegranate</button>
+      <button data-acc="acc-ter" aria-pressed="false">Terracotta</button>
+      <button data-acc="acc-cob" aria-pressed="false">Cobalt</button>
+    </div>
+    <main id="app"></main>
+
+    <script>
+      // The app's real strings (apps/mobile/src/shared/i18n/locales). The Georgian is the app's own
+      // wording, unverified by a native speaker. The "until" lines differ on purpose from the app: the
+      // app builds "{{date}}-მდე" and this writes "დეკემბრამდე" - which is right is still to be checked.
+      const STR = {
+        ka: {
+          offers: "შეთავაზებები",
+          scopeMine: "ჩემი ბარათები",
+          scopeAll: "ყველა შეთავაზება",
+          allHint: "ყველა შეთავაზება. თქვენს ბარათებზე მოქმედი აღნიშნულია.",
+          change: "ბარათების შეცვლა",
+          showing: "ნაჩვენებია 4 / 4",
+          updating: "ბოლო განახლება: 23 დეკემბერი, 14:30. ახლდება...",
+          sample: "ნიმუშის მონაცემები, არა რეალური შეთავაზება",
+          matched: "თქვენი ბარათისთვის: ",
+          endUnknown: "დასრულების თარიღი უცნობია",
+          verified: "ბოლოს გადამოწმდა 21 დეკემბერი",
+          source: "წყარო",
+          cashback: "ქეშბექი",
+          discount: "ფასდაკლება",
+          other: "სპეციალური შეთავაზება",
+          myCards: "ჩემი ბარათები",
+          intro: "აირჩიეთ თქვენი ბარათები. არჩევანი ამ ტელეფონში რჩება.",
+          chosen: "არჩეულია: 1",
+          sampleBank: "ნიმუშის ბანკი, არა რეალური",
+          debit: "სადებეტო",
+          credit: "საკრედიტო",
+          dates: {
+            "2026-12-24": "24 დეკემბრამდე",
+            "2026-12-31": "31 დეკემბრამდე",
+            "2027-01-10": "10 იანვრამდე",
+          },
+        },
+        en: {
+          offers: "Offers",
+          scopeMine: "My cards",
+          scopeAll: "All offers",
+          allHint: "All offers. The ones that fit your cards are marked.",
+          change: "Change my cards",
+          showing: "Showing 4 of 4",
+          updating: "Last updated 23 December, 14:30. Updating...",
+          sample: "Sample data, not a real offer",
+          matched: "For your card: ",
+          endUnknown: "End date unknown",
+          verified: "Last verified 21 December",
+          source: "Source",
+          cashback: "cashback",
+          discount: "off",
+          other: "Special offer",
+          myCards: "My cards",
+          intro: "Choose the cards you have. Your choice stays on this phone.",
+          chosen: "Chosen: 1",
+          sampleBank: "Sample bank, not real",
+          debit: "Debit",
+          credit: "Credit",
+          dates: {
+            "2026-12-24": "Until 24 December",
+            "2026-12-31": "Until 31 December",
+            "2027-01-10": "Until 10 January",
+          },
+        },
+      };
+
+      // The 4 sample offers from the API; the chosen card is Sample Bank 1 - Sample Premium.
+      const OFFERS = [
+        {
+          kind: "cashback",
+          icon: "pharmacy",
+          value: 5,
+          ka: "5% ქეშბექი სატესტო აფთიაქში",
+          en: "5% cashback at Test Pharmacy 1",
+          bankKa: "სატესტო ბანკი 1",
+          bankEn: "Sample Bank 1",
+          shopKa: "სატესტო აფთიაქი 1",
+          shopEn: "Test Pharmacy 1",
+          ends: "2027-01-10",
+          match: true,
+        },
+        {
+          kind: "discount",
+          icon: "cart",
+          value: 3,
+          ka: "3% ფასდაკლება სატესტო სუპერმარკეტში",
+          en: "3% off at Test Supermarket",
+          bankKa: "სატესტო ბანკი 2",
+          bankEn: "Sample Bank 2",
+          shopKa: "სატესტო სუპერმარკეტი",
+          shopEn: "Test Supermarket",
+          ends: "2026-12-24",
+          match: false,
+        },
+        {
+          kind: "other",
+          icon: "food",
+          ka: "უფასო დესერტი სატესტო რესტორანში",
+          en: "Free dessert at Test Restaurant",
+          bankKa: "სატესტო ბანკი 1",
+          bankEn: "Sample Bank 1",
+          shopKa: "სატესტო რესტორანი",
+          shopEn: "Test Restaurant",
+          ends: "2026-12-31",
+          match: true,
+        },
+        {
+          kind: "cashback",
+          icon: "fuel",
+          value: 2,
+          ka: "2% ქეშბექი სატესტო ბენზინგასამართზე",
+          en: "2% cashback at Test Fuel Station",
+          bankKa: "სატესტო ბანკი 2",
+          bankEn: "Sample Bank 2",
+          shopKa: "სატესტო ბენზინგასამართი",
+          shopEn: "Test Fuel Station",
+          ends: null,
+          match: false,
+        },
+      ];
+      const BANKS = [
+        {
+          ka: "სატესტო ბანკი 1",
+          en: "Sample Bank 1",
+          cards: [
+            {
+              name: "Sample Basic",
+              tier: "basic",
+              net: "Visa",
+              kind: "debit",
+              on: false,
+            },
+            {
+              name: "Sample Premium",
+              tier: "premium",
+              net: "Visa",
+              kind: "credit",
+              on: true,
+            },
+          ],
+        },
+        {
+          ka: "სატესტო ბანკი 2",
+          en: "Sample Bank 2",
+          cards: [
+            {
+              name: "Sample Basic",
+              tier: "basic",
+              net: "Mastercard",
+              kind: "debit",
+              on: false,
+            },
+            {
+              name: "Sample Gold",
+              tier: "gold",
+              net: "Mastercard",
+              kind: "credit",
+              on: false,
+            },
+          ],
+        },
+      ];
+
+      // Icons: simple 24px stroke paths in the Lucide style (the final set is chosen in slice 4.2).
+      const ICON = {
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        out: '<path d="M7 17 17 7M8 7h9v9"/>',
+        tag: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+        card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+        sync: '<path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M16 16h5v5"/>',
+      };
+      ICON.pharmacy =
+        '<rect width="18" height="18" x="3" y="3" rx="4"/><path d="M12 8v8M8 12h8"/>';
+      ICON.cart =
+        '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>';
+      ICON.food =
+        '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>';
+      ICON.fuel =
+        '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>';
+      const art = (tier, net, mini) =>
+        '<span class="cardart tier-' +
+        tier +
+        (mini ? " mini" : "") +
+        '" aria-hidden="true"><b>' +
+        net +
+        "</b></span>";
+      const svg = (n, cls) =>
+        '<svg class="i ' +
+        (cls || "") +
+        '" viewBox="0 0 24 24" aria-hidden="true">' +
+        ICON[n] +
+        "</svg>";
+
+      let lang = "ka";
+      const L = (ka, en) => (lang === "ka" ? ka : en);
+
+      function offerCard(o, s) {
+        const benefit =
+          o.kind === "other"
+            ? '<div class="benefit"><span class="bword solo">' + s.other + "</span></div>"
+            : '<div class="benefit"><span class="bnum">' +
+              o.value +
+              '%</span><span class="bword">' +
+              (o.kind === "cashback" ? s.cashback : s.discount) +
+              "</span></div>";
+        return (
+          '<div class="offer"><span class="tag">' +
+          s.sample +
+          '</span><div class="otop"><span class="mtile">' +
+          svg(o.icon) +
+          "</span>" +
+          benefit +
+          "</div>" +
+          '<div class="otitle">' +
+          L(o.ka, o.en) +
+          "</div>" +
+          '<div class="sub">' +
+          L(o.bankKa, o.bankEn) +
+          " &middot; " +
+          L(o.shopKa, o.shopEn) +
+          "</div>" +
+          (o.match
+            ? '<div class="fit">' +
+              art("premium", "VISA", true) +
+              "<span>" +
+              s.matched +
+              "Sample Premium</span></div>"
+            : "") +
+          '<div class="foot"><div><div class="until">' +
+          (o.ends ? s.dates[o.ends] : s.endUnknown) +
+          '</div><div class="ver">' +
+          s.verified +
+          "</div></div>" +
+          '<span class="src">' +
+          s.source +
+          svg("out", "s") +
+          "</span></div></div>"
+        );
+      }
+
+      function chrome(inner, title, active, s) {
+        return (
+          '<div class="status"><span>9:41</span><span class="batt"></span></div>' +
+          '<div class="head"><h1>' +
+          title +
+          "</h1></div>" +
+          '<div class="content">' +
+          inner +
+          "</div>" +
+          '<div class="tabbar"><div class="tab ' +
+          (active === 0 ? "on" : "") +
+          '">' +
+          svg("tag") +
+          s.offers +
+          "</div>" +
+          '<div class="tab ' +
+          (active === 1 ? "on" : "") +
+          '">' +
+          svg("card") +
+          s.myCards +
+          "</div></div>" +
+          '<div class="homebar"></div>'
+        );
+      }
+
+      function offersScreen(cls, theme, s) {
+        const inner =
+          '<div class="meta">' +
+          svg("sync", "s") +
+          "<span>" +
+          s.updating +
+          "</span></div>" +
+          '<div class="seg"><div>' +
+          s.scopeMine +
+          '</div><div class="on">' +
+          s.scopeAll +
+          "</div></div>" +
+          '<div class="hint">' +
+          s.allHint +
+          "</div>" +
+          '<div class="crow"><span class="count">' +
+          s.showing +
+          '</span><span class="change">' +
+          s.change +
+          "</span></div>" +
+          OFFERS.map((o) => offerCard(o, s)).join("");
+        return (
+          '<div class="screen ' +
+          cls +
+          " " +
+          theme +
+          '">' +
+          chrome(inner, s.offers, 0, s) +
+          "</div>"
+        );
+      }
+
+      function myCardsScreen(cls, theme, s) {
+        const groups = BANKS.map((b) => {
+          const rows = b.cards
+            .map(
+              (c) =>
+                '<div class="prow">' +
+                art(c.tier, c.net === "Visa" ? "VISA" : "MC") +
+                '<div><div class="pname">' +
+                c.name +
+                '</div><div class="sub">' +
+                c.net +
+                ", " +
+                s[c.kind] +
+                "</div></div>" +
+                '<div class="radio ' +
+                (c.on ? "on" : "") +
+                '">' +
+                (c.on ? svg("check") : "") +
+                "</div></div>",
+            )
+            .join("");
+          return (
+            '<div class="gtitle"><b>' +
+            L(b.ka, b.en) +
+            "</b><span>" +
+            s.sampleBank +
+            '</span></div><div class="group">' +
+            rows +
+            "</div>"
+          );
+        }).join("");
+        const inner =
+          '<div class="lead">' +
+          s.intro +
+          '</div><div class="chosen">' +
+          s.chosen +
+          "</div>" +
+          groups;
+        return (
+          '<div class="screen ' +
+          cls +
+          " " +
+          theme +
+          '">' +
+          chrome(inner, s.myCards, 1, s) +
+          "</div>"
+        );
+      }
+
+      // WCAG contrast, calculated live from each direction's real variable values.
+      const lum = (hex) => {
+        const c = [1, 3, 5]
+          .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+          .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      const ratio = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+        return (x + 0.05) / (y + 0.05);
+      };
+      function contrastLine(el) {
+        const cs = getComputedStyle(el);
+        const v = (n) => cs.getPropertyValue(n).trim();
+        const solid = (n, fallback) => (v(n).startsWith("#") ? v(n) : v(fallback));
+        const checks = [
+          ["text/page", v("--text"), v("--bg-page"), 4.5],
+          ["text/surface", v("--text"), v("--bg-surface"), 4.5],
+          ["muted/page", v("--text-muted"), v("--bg-page"), 4.5],
+          ["muted/surface", v("--text-muted"), v("--bg-surface"), 4.5],
+          ["link/surface", v("--text-link"), v("--bg-surface"), 4.5],
+          ["number/surface", v("--num"), v("--bg-surface"), 4.5],
+          ["number/soft", v("--num"), v("--accent-soft"), 4.5],
+          ["on-accent/accent", v("--text-on-accent"), v("--accent"), 4.5],
+          ["segment on/off", v("--seg-fg"), solid("--seg-bg", "--bg-fill"), 4.5],
+          ["muted/fill", v("--text-muted"), v("--bg-fill"), 4.5],
+          ["sample tag", v("--sample-fg"), v("--bg-surface"), 4.5],
+          ["tab on/bar", v("--tab-active"), v("--bg-bar"), 4.5],
+          ["radio edge/surface", v("--border-strong"), v("--bg-surface"), 3],
+        ];
+        return checks
+          .map(([n, fg, bg, min]) => {
+            const r = ratio(fg, bg);
+            return (
+              '<span class="' +
+              (r < min ? "fail" : "") +
+              '">' +
+              n +
+              " " +
+              r.toFixed(1) +
+              (r < min ? " (needs " + min + ")" : "") +
+              "</span>"
+            );
+          })
+          .join("");
+      }
+
+      const DIRS = [
+        [
+          "dir-a dir-m",
+          "A + C: Clean with Flow",
+          "Chosen direction (owner, 2026-12-24): Apple-style grouped surfaces, big title and tab bar, a solid segmented control, a tinted benefit chip and bordered cards, with the Pomegranate accent. The other accents are kept to compare. Card and merchant pictures are placeholders: flat generic card art by tier and a category icon tile. Font: Noto Sans Georgian (candidate, final in slice 4.2).",
+        ],
+      ];
+
+      function render() {
+        const s = STR[lang];
+        document.documentElement.lang = lang;
+        document.getElementById("app").innerHTML = DIRS.map(([cls, name, text]) => {
+          const phones = ["light", "dark"]
+            .map(
+              (theme) =>
+                '<div class="phone"><div class="label">' +
+                L("შეთავაზებები", "Offers") +
+                " - " +
+                theme +
+                "</div>" +
+                offersScreen(cls, theme, s) +
+                '<details class="contrast"><summary>Contrast, calculated</summary><div class="tokens" data-probe></div></details></div>' +
+                '<div class="phone"><div class="label">' +
+                L("ჩემი ბარათები", "My cards") +
+                " - " +
+                theme +
+                "</div>" +
+                myCardsScreen(cls, theme, s) +
+                "</div>",
+            )
+            .join("");
+          return (
+            '<section class="direction"><h2>' +
+            name +
+            "</h2><p>" +
+            text +
+            '</p><div class="row">' +
+            phones +
+            "</div></section>"
+          );
+        }).join("");
+        document.querySelectorAll("[data-probe]").forEach((box) => {
+          box.innerHTML = contrastLine(box.closest(".phone").querySelector(".screen"));
+        });
+      }
+      function setLang(l) {
+        lang = l;
+        document
+          .getElementById("lang-ka")
+          .setAttribute("aria-pressed", String(l === "ka"));
+        document
+          .getElementById("lang-en")
+          .setAttribute("aria-pressed", String(l === "en"));
+        render();
+      }
+      document.getElementById("lang-ka").onclick = () => setLang("ka");
+      document.getElementById("lang-en").onclick = () => setLang("en");
+      document.querySelectorAll("#accents button").forEach((b) => {
+        b.onclick = () => {
+          document.body.className = b.dataset.acc;
+          document
+            .querySelectorAll("#accents button")
+            .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          render();
+        };
+      });
+      document.fonts.ready.then(render);
+      render();
+    </script>
+  </body>
+</html>

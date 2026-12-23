@@ -57,12 +57,12 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 
 ## Phase 4 - Design pass
 
-- [ ] Reference moodboard and three directions side by side; the owner chooses
-- [ ] Fonts with Georgian support, icons, two-tier tokens, light and dark
-- [ ] Contrast measured in both themes
-- [ ] `shared/ui` component set and the hidden Design system screen
-- [ ] Motion and Reduce Motion rules in place
-- [ ] Georgian text overflow checked
+- [x] 4.1 Direction: two prototype rounds (`docs/design/direction-prototype.html`), an Impeccable critique of the real app (24/40 baseline, 9 findings F1 to F9), and an accent round. The owner chose "A + C" (Apple-style grouped surfaces and tab bar, solid segmented control and benefit chip) with the Pomegranate accent. ADR 0006. Done 2026-12-24. Impeccable is installed for this project only (`.claude/skills/impeccable`, `apps/mobile/PRODUCT.md`)
+- [ ] 4.2 Fonts with Georgian support (all 33 letters checked on the iPhone, license, bundle size) and icons (check `lucide-react-native` and `react-native-svg` in Expo Go)
+- [ ] 4.3 Two-tier typed theme tokens, Light / Dark / System saved on the phone with no flash, a contrast script that fails the build, and the danger colour (it must differ clearly from the Pomegranate accent)
+- [ ] 4.4 `shared/ui` component set (segmented control, offer card, card row, benefit chip, tab bar), the hidden Design system screen, and lint against raw colours and raw `Text` / `Pressable` outside `shared/ui`
+- [ ] 4.5 Motion (120 to 220 ms, opacity and transform only) and Reduce Motion
+- [ ] 4.6 Apply to every screen and fix the critique findings: Offers as the first screen with a tab bar, the developer page hidden (F3, F4), the real segmented control (F1), the new offer card (F2, F5), the "Offers for your cards" wording (F8), a short welcome intro (F9), tokens instead of raw colours (F6). F7 (shop search) goes to Phase 5. Georgian text overflow and large system text checked, screenshots from the iPhone, re-run of the critique to compare with 24/40
 
 ## Phase 5 - Offer experience
 

@@ -70,6 +70,7 @@ export default tseslint.config(
       "**/coverage/**",
       "research_notes/**",
       "reports/**",
+      ".claude/skills/**",
     ],
   },
   js.configs.recommended,
