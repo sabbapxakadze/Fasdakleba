@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import helmet from "helmet";
 import type { Logger } from "pino";
 import type { Database } from "./db/client.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
@@ -21,6 +22,12 @@ export function createApp(deps: {
 }): Express {
   const app = express();
   app.disable("x-powered-by");
+
+  // Security headers on every response, error responses included (so this comes first). They
+  // tell a browser not to guess content types, not to put the page in a frame, and so on. The
+  // app is a phone client, so this protects mainly the future web client and anyone who opens
+  // the API in a browser. Helmet's defaults are used as they are; nothing here is custom.
+  app.use(helmet());
 
   app.use(createRequestLogger(deps.logger));
   app.use(express.json({ limit: "100kb" }));

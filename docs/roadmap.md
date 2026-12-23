@@ -84,10 +84,10 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 
 Nothing here starts before the owner says so. Hosting is chosen at 7.3 by comparing options on the providers' own pages that day. Candidates: Render + Neon (what FlowDesc used), Supabase as the Postgres host, others. The code stays portable (plain Postgres) so the choice can change.
 
-- [ ] 7.1 Make the server production-ready: trust proxy, security headers, migrations at start under a lock (if the host has no pre-deploy command), clean shutdown, a health route that does not touch the database
+- [ ] 7.1 Make the server production-ready: trust proxy, rate limiting (per client, with a test), HTTPS only (no plain http in production, and the app refuses an http API address in release builds), migrations at start under a lock (if the host has no pre-deploy command), clean shutdown, a health route that does not touch the database
 - [ ] 7.2 CI with GitHub Actions: typecheck, lint, API tests against a Postgres service, a build check
 - [ ] 7.3 First deploy: host chosen, settings recorded in a file in the repo, a smoke test; owner creates accounts and pastes secrets into the host's dashboard (never in chat)
-- [ ] 7.4 Security pass, uptime check, backups if the data cannot be rebuilt from scripts
+- [ ] 7.4 Security pass (including `pnpm audit` and a re-check that logs hold no query strings or addresses), uptime check, backups if the data cannot be rebuilt from scripts
 - [ ] 7.5 App release preparation: privacy policy (Georgian and English), company and Apple Developer Program as an organization, TestFlight, store listing (English text; Georgian is not an App Store Connect metadata language per the research), monetization decision (nothing paid and no ads at launch unless clearly labeled)
 
 ## Later (not planned)
