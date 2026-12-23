@@ -48,10 +48,11 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 
 ## Phase 3 - Personalization (on the device)
 
-- [ ] Onboarding: choose banks, then card types per bank (Premium, Basic and so on)
+- [x] Onboarding: a welcome screen the first time the app opens, with the same one-screen card picker and a Skip button; asked once, never again. Done 2026-12-23, slice 3.3. (Banks and cards are on one screen, not two steps.)
 - [x] Choices stored on the device only (card slugs in AsyncStorage, nothing else, validated on read, capped at the API limit); no account. Done 2026-12-23, slice 3.1. The picker is one screen (banks as sections, cards as ticks) at `/my-cards`
-- [ ] Matching is done on the server (slice 1.4, tested there); the app sends the saved card slugs and shows which card matched. The API stops logging query strings and caller addresses before the app sends cards (done 2026-12-23, `request-logger.test.ts`)
+- [x] Matching is done on the server (slice 1.4, tested there); the app sends the saved card slugs and shows which card matched. The API stops logging query strings and caller addresses before the app sends cards (done 2026-12-23, `request-logger.test.ts`)
 - [x] Offer list filtered by the user's cards (the saved slugs go to the API as ?cards=); each offer shows which of your cards it matched; "Change my cards" opens the picker again. Done 2026-12-23, slice 3.2
+- [ ] 3.3b All offers view: a switch on the offers screen between "My cards" and "All offers" (an offer that fits one of the user's cards is marked in the all view). Needs a small API look first: all offers, with `matchedCards` filled for the cards the caller sends
 - [ ] Offline behavior ADR and the last-updated indicator
 
 ## Phase 4 - Design pass

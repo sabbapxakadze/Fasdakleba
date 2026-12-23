@@ -23,6 +23,12 @@ export const en = {
     invalid: "The server sent data the app does not understand.",
     unknown: "Something went wrong.",
   },
+  welcome: {
+    title: "Welcome",
+    note: "You can skip this and change your cards later.",
+    continue: "Continue",
+    skip: "Skip for now",
+  },
   myCards: {
     title: "My cards",
     intro: "Choose the cards you have. Your choice stays on this phone.",

@@ -1,6 +1,7 @@
 import { MAX_CARDS_PER_REQUEST, type Bank } from "@fasdakleba/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchBanks } from "@/entities/bank/api/fetch-banks";
+import { needsWelcome, parseAsked } from "@/entities/my-cards/model/first-run";
 import {
   keepKnownCards,
   parseStoredCards,
@@ -111,5 +112,38 @@ describe("fetchBanks", () => {
   it("rejects an answer that breaks the contract", async () => {
     fakeFetch({ banks: [{ slug: "b" }] });
     await expect(fetchBanks("http://x")).rejects.toThrow();
+  });
+});
+
+describe("first run", () => {
+  const ready = {
+    cardsLoaded: true,
+    askedLoaded: true,
+    asked: false,
+    cards: [] as string[],
+  };
+
+  it("asks a brand new user", () => {
+    expect(needsWelcome(ready)).toBe(true);
+  });
+
+  it("does not ask again after choosing or skipping", () => {
+    expect(needsWelcome({ ...ready, asked: true })).toBe(false);
+  });
+
+  it("does not ask a user who already has saved cards (an update, not a first run)", () => {
+    expect(needsWelcome({ ...ready, cards: ["bank-a-basic"] })).toBe(false);
+  });
+
+  it("does not decide before everything is loaded (no flash of the welcome screen)", () => {
+    expect(needsWelcome({ ...ready, cardsLoaded: false })).toBe(false);
+    expect(needsWelcome({ ...ready, askedLoaded: false })).toBe(false);
+  });
+
+  it("only the saved value 1 means 'asked'", () => {
+    expect(parseAsked("1")).toBe(true);
+    expect(parseAsked(null)).toBe(false);
+    expect(parseAsked("0")).toBe(false);
+    expect(parseAsked("true")).toBe(false);
   });
 });
