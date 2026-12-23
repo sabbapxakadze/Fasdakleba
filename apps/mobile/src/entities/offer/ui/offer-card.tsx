@@ -2,9 +2,9 @@ import type { Offer } from "@fasdakleba/contracts";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { formatDate, pickLanguage } from "@/shared/i18n";
+import { formatDate, localized, pickLanguage } from "@/shared/i18n";
 
-import { benefitLabel, calendarDateToDate, localized } from "../model/offer-view";
+import { benefitLabel, calendarDateToDate } from "../model/offer-view";
 
 // A plain card. Looks are decided in Phase 4 (design); this one only has to be correct:
 // it always shows the bank, the end date (or that it is unknown), the source and when the

@@ -3,11 +3,6 @@ import type { Offer } from "@fasdakleba/contracts";
 // Pure helpers that decide WHAT the card says. The words themselves come from the translation
 // files, so the UI layer only passes these results to t(...).
 
-/** English text when the phone is English and the source has it; otherwise Georgian. */
-export function localized(ka: string, en: string | null, language: string): string {
-  return language === "en" && en ? en : ka;
-}
-
 export type BenefitLabel =
   | { key: "offers.cashback" | "offers.discount"; value: number }
   | { key: "offers.otherBenefit" };

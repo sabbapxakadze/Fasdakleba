@@ -9,6 +9,7 @@ export const en = {
     openGlyphs: "Georgian text check",
     openOffers: "Offers",
     language: "Language",
+    openMyCards: "My cards",
   },
   api: {
     checking: "API: checking...",
@@ -21,6 +22,18 @@ export const en = {
     http: "The server returned an error ({{status}}).",
     invalid: "The server sent data the app does not understand.",
     unknown: "Something went wrong.",
+  },
+  myCards: {
+    title: "My cards",
+    intro: "Choose the cards you have. Your choice stays on this phone.",
+    chosen: "Chosen: {{count}}",
+    loading: "Loading banks...",
+    error: "Could not load banks. {{message}}",
+    retry: "Try again",
+    empty: "No banks available.",
+    sampleBank: "Sample bank, not real",
+    saveFailed: "Could not save your choice on this phone. Try again.",
+    kind: { debit: "Debit", credit: "Credit" },
   },
   offers: {
     title: "Offers",

@@ -11,6 +11,7 @@ export const ka: Translation<typeof en> = {
     openGlyphs: "ქართული ტექსტის შემოწმება",
     openOffers: "შეთავაზებები",
     language: "ენა",
+    openMyCards: "ჩემი ბარათები",
   },
   api: {
     checking: "API: მოწმდება...",
@@ -23,6 +24,18 @@ export const ka: Translation<typeof en> = {
     http: "სერვერმა შეცდომა დააბრუნა ({{status}}).",
     invalid: "სერვერმა აპლიკაციისთვის გაუგებარი მონაცემები გამოაგზავნა.",
     unknown: "რაღაც არასწორად წავიდა.",
+  },
+  myCards: {
+    title: "ჩემი ბარათები",
+    intro: "აირჩიეთ თქვენი ბარათები. არჩევანი ამ ტელეფონში რჩება.",
+    chosen: "არჩეულია: {{count}}",
+    loading: "იტვირთება...",
+    error: "ბანკების ჩატვირთვა ვერ მოხერხდა. {{message}}",
+    retry: "სცადეთ ხელახლა",
+    empty: "ბანკები ვერ მოიძებნა.",
+    sampleBank: "ნიმუშის ბანკი, არა რეალური",
+    saveFailed: "არჩევანის შენახვა ამ ტელეფონში ვერ მოხერხდა. სცადეთ ხელახლა.",
+    kind: { debit: "სადებეტო", credit: "საკრედიტო" },
   },
   offers: {
     title: "შეთავაზებები",

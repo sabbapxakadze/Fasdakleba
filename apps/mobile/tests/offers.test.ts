@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { localized } from "@/shared/i18n/localized";
 import { fetchOffers } from "@/entities/offer/api/fetch-offers";
-import {
-  benefitLabel,
-  calendarDateToDate,
-  localized,
-} from "@/entities/offer/model/offer-view";
+import { benefitLabel, calendarDateToDate } from "@/entities/offer/model/offer-view";
 
 // Why these tests exist: the offers screen must never show a wrong or half-wrong offer. The
 // text rules (English fallback, "end unknown", benefit wording) are plain functions, and the

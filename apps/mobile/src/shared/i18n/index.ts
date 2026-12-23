@@ -19,6 +19,7 @@ void i18next.use(initReactI18next).init({
 export { i18next };
 export { formatDate, isLocaleSupported } from "./format-date";
 export { GEORGIAN_LETTERS } from "./georgian-alphabet";
+export { localized } from "./localized";
 export { pickLanguage, type Language } from "./language";
 
 /** Called once at startup: applies the saved choice, if there is one, before the first screen. */
