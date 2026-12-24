@@ -58,6 +58,7 @@ export function HomeScreen() {
       <Link href="/my-cards">{t("home.openMyCards")}</Link>
       <Link href="/offers">{t("home.openOffers")}</Link>
       <Link href="/glyphs">{t("home.openGlyphs")}</Link>
+      {__DEV__ ? <Link href="/design-system">Design system (developer)</Link> : null}
     </View>
   );
 }

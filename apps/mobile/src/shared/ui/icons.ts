@@ -3,6 +3,7 @@
 // only these names keeps the rest of the set out of the bundle where the bundler can tell.
 export {
   Check,
+  CircleAlert,
   ChevronRight,
   CreditCard,
   Fuel,
