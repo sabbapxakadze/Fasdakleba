@@ -66,7 +66,7 @@ export function ListRow({ children, onPress, selected, accessibilityLabel }: Row
       scaleTo={1}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={selected === undefined ? undefined : { selected }}
+      aria-selected={selected}
       onPress={onPress}
       style={styles.row}
     >

@@ -1,4 +1,4 @@
-import type { Offer } from "@fasdakleba/contracts";
+import type { CardNetwork, Offer } from "@fasdakleba/contracts";
 
 // Pure helpers that decide WHAT the card says. The words themselves come from the translation
 // files, so the UI layer only passes these results to t(...).
@@ -25,18 +25,20 @@ export function calendarDateToDate(day: string): Date {
   return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, date ?? 1));
 }
 
+export type MatchedCardInfo = { name: string; tierRank: number; network: CardNetwork };
+
 /**
- * The names of the user's cards that this offer applies to, for "For your card: ...". A slug with
- * no known name (the banks list has not loaded, or the card was removed) is left out instead of
- * showing a raw slug to the user.
+ * The user's cards that this offer applies to, for the little card pictures and "For your card:
+ * ...". A slug with no known card (the banks list has not loaded, or the card was removed) is left
+ * out instead of showing a raw slug to the user.
  */
-export function matchedCardNames(
+export function matchedCardInfo(
   offer: Pick<Offer, "matchedCards">,
-  nameBySlug: ReadonlyMap<string, string>,
-): string[] {
+  cardBySlug: ReadonlyMap<string, MatchedCardInfo>,
+): MatchedCardInfo[] {
   return offer.matchedCards.flatMap((slug) => {
-    const name = nameBySlug.get(slug);
-    return name ? [name] : [];
+    const card = cardBySlug.get(slug);
+    return card ? [card] : [];
   });
 }
 

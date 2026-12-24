@@ -64,6 +64,7 @@ export const en = {
     changeCards: "Change my cards",
     emptyForCards: "No offers for your cards right now.",
     matched: "For your card: {{names}}",
+    scopeLabel: "Which offers to show",
     scopeMine: "My cards",
     scopeAll: "All offers",
     cachedUpdating: "Last updated {{date}}. Updating...",

@@ -41,7 +41,7 @@ export function TabBar<T extends string>({ tabs, active, onChange }: Props<T>) {
             key={tab.key}
             accessibilityRole="tab"
             accessibilityLabel={tab.label}
-            accessibilityState={{ selected }}
+            aria-selected={selected}
             onPress={() => {
               if (!selected) onChange(tab.key);
             }}

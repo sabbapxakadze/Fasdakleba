@@ -92,9 +92,9 @@ describe("design-system lint rules", () => {
 
   it("allows a listed legacy file, and still rejects a new file beside it", async () => {
     expect(
-      await ruleIds("pages/offers/ui/offers-screen.tsx", RAW_HEX + RAW_TEXT),
+      await ruleIds("pages/welcome/ui/welcome-screen.tsx", RAW_HEX + RAW_TEXT),
     ).toEqual([]);
-    expect(await ruleIds("pages/offers/ui/new-screen.tsx", RAW_HEX + RAW_TEXT)).toEqual([
+    expect(await ruleIds("pages/welcome/ui/new-screen.tsx", RAW_HEX + RAW_TEXT)).toEqual([
       "no-restricted-imports",
       "no-restricted-syntax",
     ]);

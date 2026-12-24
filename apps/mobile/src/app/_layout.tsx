@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 
@@ -8,6 +9,7 @@ import { useAppFonts } from "@/shared/ui/fonts/use-app-fonts";
 import {
   loadThemePreference,
   ThemeProvider,
+  useTheme,
   type ThemePreference,
 } from "@/shared/ui/theme";
 
@@ -38,8 +40,27 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider initialPreference={themePreference}>
-        <Stack />
+        <ThemedStack />
       </ThemeProvider>
     </QueryClientProvider>
+  );
+}
+
+// The header, the page behind every screen and the status bar follow the theme. This is the one
+// place the navigation chrome is coloured, so dark mode reaches every screen.
+function ThemedStack() {
+  const { theme, name } = useTheme();
+  return (
+    <>
+      <StatusBar style={name === "dark" ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: theme.color.bg.bar },
+          headerTintColor: theme.color.accent,
+          headerTitleStyle: { color: theme.color.text.primary },
+          contentStyle: { backgroundColor: theme.color.bg.page },
+        }}
+      />
+    </>
   );
 }

@@ -11,6 +11,7 @@ export * as icons from "./icons";
 export { SampleTag } from "./sample-tag";
 export { SegmentedControl } from "./segmented-control";
 export { SelectionMark } from "./selection-mark";
+export { Screen } from "./screen";
 export { Surface } from "./surface";
 export { TabBar } from "./tab-bar";
 export { Text, type TextTone } from "./text";

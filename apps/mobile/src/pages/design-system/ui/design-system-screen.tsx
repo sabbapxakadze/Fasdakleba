@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { CardRow } from "@/entities/bank";
-import { ThemedOfferCard } from "@/entities/offer";
+import { OfferCard } from "@/entities/offer";
 import { pickLanguage, setLanguage, type Language } from "@/shared/i18n";
 import {
   BenefitChip,
@@ -341,11 +341,11 @@ export function DesignSystemScreen() {
       </Section>
 
       <Section title="Offer card">
-        <ThemedOfferCard
+        <OfferCard
           offer={sampleOffer({})}
           matchedCards={[{ name: SAMPLE_CARDS[1]!.nameEn, tierRank: 2, network: "visa" }]}
         />
-        <ThemedOfferCard
+        <OfferCard
           offer={sampleOffer({
             titleKa: "სპეციალური შეთავაზება სატესტო ავტოგასამართში",
             titleEn: "Special offer at Test Fuel Station",
@@ -360,7 +360,7 @@ export function DesignSystemScreen() {
             endsOn: null,
           })}
         />
-        <ThemedOfferCard
+        <OfferCard
           offer={sampleOffer({
             titleKa: "10% ფასდაკლება სატესტო სამოგზაურო სააგენტოში",
             titleEn: "10% off at Test Travel Agency",

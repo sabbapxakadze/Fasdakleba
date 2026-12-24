@@ -5,7 +5,7 @@ import {
   benefitLabel,
   calendarDateToDate,
   countKnownCards,
-  matchedCardNames,
+  matchedCardInfo,
 } from "@/entities/offer/model/offer-view";
 
 // Why these tests exist: the offers screen must never show a wrong or half-wrong offer. The
@@ -135,16 +135,18 @@ describe("offers URL", () => {
 });
 
 describe("matching display", () => {
-  const names = new Map([
-    ["card-1", "Basic"],
-    ["card-2", "Gold"],
+  const basic = { name: "Basic", tierRank: 1, network: "visa" } as const;
+  const gold = { name: "Gold", tierRank: 3, network: "mastercard" } as const;
+  const cards = new Map([
+    ["card-1", basic],
+    ["card-2", gold],
   ]);
 
-  it("shows the names of the matched cards and skips a slug with no known name", () => {
+  it("gives the name, tier and network of matched cards and skips a slug with no known card", () => {
     expect(
-      matchedCardNames({ matchedCards: ["card-2", "gone", "card-1"] }, names),
-    ).toEqual(["Gold", "Basic"]);
-    expect(matchedCardNames({ matchedCards: [] }, names)).toEqual([]);
+      matchedCardInfo({ matchedCards: ["card-2", "gone", "card-1"] }, cards),
+    ).toEqual([gold, basic]);
+    expect(matchedCardInfo({ matchedCards: [] }, cards)).toEqual([]);
   });
 
   it("counts only the chosen cards the API knows", () => {

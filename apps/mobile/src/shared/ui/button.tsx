@@ -20,7 +20,7 @@ export function Button({ label, onPress, kind = "primary", disabled = false }: P
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       disabled={disabled}
       onPress={onPress}
       // Press state: a 120 ms fade and tiny shrink (no hover on a phone).

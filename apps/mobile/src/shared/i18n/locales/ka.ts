@@ -66,6 +66,7 @@ export const ka: Translation<typeof en> = {
     changeCards: "ბარათების შეცვლა",
     emptyForCards: "ამჟამად თქვენი ბარათებისთვის შეთავაზებები არ არის.",
     matched: "თქვენი ბარათისთვის: {{names}}",
+    scopeLabel: "რომელი შეთავაზებები გამოჩნდეს",
     scopeMine: "ჩემი ბარათები",
     scopeAll: "ყველა შეთავაზება",
     cachedUpdating: "ბოლო განახლება: {{date}}. ახლდება...",
