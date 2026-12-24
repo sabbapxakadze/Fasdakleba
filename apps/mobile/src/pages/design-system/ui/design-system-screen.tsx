@@ -11,6 +11,7 @@ import {
   Button,
   CardArt,
   ErrorBanner,
+  FanIn,
   GroupedList,
   Icon,
   IconTile,
@@ -174,6 +175,7 @@ export function DesignSystemScreen() {
   const sample = SAMPLES[language];
   const [scope, setScope] = useState<"mine" | "all">("mine");
   const [chosen, setChosen] = useState<number | null>(1);
+  const [replay, setReplay] = useState(0);
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("offers");
   const [pickedCards, setPickedCards] = useState<string[]>(["s-premium"]);
 
@@ -377,6 +379,17 @@ export function DesignSystemScreen() {
             { name: SAMPLE_CARDS[2]!.nameEn, tierRank: 3, network: "mastercard" },
           ]}
         />
+      </Section>
+
+      <Section title="Motion (the fan replays when you tap Replay)">
+        <Button kind="secondary" label="Replay" onPress={() => setReplay((n) => n + 1)} />
+        <View key={replay} style={{ flexDirection: "row", gap: space.sm }}>
+          {[1, 2, 3].map((rank, index) => (
+            <FanIn key={rank} index={index} step={60 + space.sm} animate>
+              <CardArt tierRank={rank} network="visa" />
+            </FanIn>
+          ))}
+        </View>
       </Section>
 
       <Section title="Icons">

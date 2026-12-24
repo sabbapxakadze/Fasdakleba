@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+
+import { PressableScale } from "./motion";
 
 import { Text } from "./text";
 import { minTapTarget } from "./theme";
@@ -6,15 +8,11 @@ import { minTapTarget } from "./theme";
 /** A tappable text link (for example "Source"). At least 44 pt tall. */
 export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="link"
-      onPress={onPress}
-      style={({ pressed }) => [styles.link, { opacity: pressed ? 0.7 : 1 }]}
-    >
+    <PressableScale accessibilityRole="link" onPress={onPress} style={styles.link}>
       <Text variant="subhead" tone="link" weight="semibold">
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

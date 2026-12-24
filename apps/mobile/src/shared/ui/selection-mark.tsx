@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { Icon } from "./icon";
+import { SelectPulse } from "./motion";
 import { Check } from "./icons";
 import { useTheme } from "./theme";
 
@@ -11,17 +12,19 @@ const SIZE = 24;
 export function SelectionMark({ selected }: { selected: boolean }) {
   const { theme } = useTheme();
   return (
-    <View
-      aria-hidden
-      style={[
-        styles.mark,
-        selected
-          ? { backgroundColor: theme.color.accent, borderColor: theme.color.accent }
-          : { borderColor: theme.color.border.strong },
-      ]}
-    >
-      {selected ? <Icon icon={Check} tone="onAccent" size={16} /> : null}
-    </View>
+    <SelectPulse active={selected}>
+      <View
+        aria-hidden
+        style={[
+          styles.mark,
+          selected
+            ? { backgroundColor: theme.color.accent, borderColor: theme.color.accent }
+            : { borderColor: theme.color.border.strong },
+        ]}
+      >
+        {selected ? <Icon icon={Check} tone="onAccent" size={16} /> : null}
+      </View>
+    </SelectPulse>
   );
 }
 

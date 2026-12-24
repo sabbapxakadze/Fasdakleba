@@ -7,6 +7,7 @@ import { formatDate, localized, pickLanguage } from "@/shared/i18n";
 import {
   BenefitChip,
   CardArt,
+  FanIn,
   IconTile,
   icons,
   SampleTag,
@@ -38,6 +39,9 @@ const CATEGORY_ICONS: Record<CategoryIconKey, LucideIcon> = {
 
 /** A card of the user's that this offer applies to. The screen builds these, because card names
  *  and tiers belong to the bank data and this slice may not import another slice. */
+// Distance from one mini card's left edge to the next: its width plus the row gap (space.sm).
+const MINI_STEP = 30 + space.sm;
+
 export type MatchedCard = { name: string; tierRank: number; network: CardNetwork };
 
 export function ThemedOfferCard({
@@ -77,13 +81,10 @@ export function ThemedOfferCard({
 
       {matchedCards.length > 0 ? (
         <View style={styles.matched}>
-          {matchedCards.map((card) => (
-            <CardArt
-              key={card.name}
-              tierRank={card.tierRank}
-              network={card.network}
-              size="mini"
-            />
+          {matchedCards.map((card, index) => (
+            <FanIn key={card.name} index={index} step={MINI_STEP} animate>
+              <CardArt tierRank={card.tierRank} network={card.network} size="mini" />
+            </FanIn>
           ))}
           <Text variant="footnote" tone="muted" style={styles.matchedText}>
             {t("offers.matched", {

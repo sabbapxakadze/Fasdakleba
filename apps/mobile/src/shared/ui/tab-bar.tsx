@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react-native";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+
+import { PressableScale } from "./motion";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "./icon";
@@ -35,7 +37,7 @@ export function TabBar<T extends string>({ tabs, active, onChange }: Props<T>) {
       {tabs.map((tab) => {
         const selected = tab.key === active;
         return (
-          <Pressable
+          <PressableScale
             key={tab.key}
             accessibilityRole="tab"
             accessibilityLabel={tab.label}
@@ -43,7 +45,7 @@ export function TabBar<T extends string>({ tabs, active, onChange }: Props<T>) {
             onPress={() => {
               if (!selected) onChange(tab.key);
             }}
-            style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.7 : 1 }]}
+            style={styles.tab}
           >
             <Icon icon={tab.icon} tone={selected ? "accent" : "muted"} />
             <Text
@@ -53,7 +55,7 @@ export function TabBar<T extends string>({ tabs, active, onChange }: Props<T>) {
             >
               {tab.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

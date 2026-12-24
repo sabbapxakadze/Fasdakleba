@@ -16,3 +16,4 @@ export { TabBar } from "./tab-bar";
 export { Text, type TextTone } from "./text";
 export { TextLink } from "./text-link";
 export * from "./theme";
+export { Enter, FanIn, PressableScale, SelectPulse, useReduceMotion } from "./motion";

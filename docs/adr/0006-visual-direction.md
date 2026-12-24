@@ -65,7 +65,7 @@ Code: `apps/mobile/src/shared/ui/theme/`. `primitives.ts` holds raw hex values a
 
 ### Components and rules (slice 4.4a)
 
-Generic components live in `apps/mobile/src/shared/ui/` and use only theme tokens: `Text` (font by language, colour by tone, size from the type scale), `Button`, `Surface`, `GroupedList` with `ListRow`, `SegmentedControl`, `BenefitChip`, `SampleTag`, `ErrorBanner` (icon plus text, optional retry) and `Icon`. Interactive parts are at least 44 pt, carry accessibility roles and selected states, and use an instant press state; motion is slice 4.5. Domain pieces belong in `entities`, not `shared/ui`: `ThemedOfferCard` (`entities/offer`) and `CardRow` (`entities/bank`), built in 4.4b with the `TabBar`, `CardArt`, `IconTile`, `TextLink` and `SelectionMark`. Card pictures follow `tierRank` (1 grey, 2 navy, 3 and above ochre) and carry a plain-text network label, never a logo. The Design system screen (`/design-system`) shows every component in both themes and both languages and is developer-only. Lint rules keep screens on these components; files that predate them sit on two shrinking lists until slice 4.6.
+Generic components live in `apps/mobile/src/shared/ui/` and use only theme tokens: `Text` (font by language, colour by tone, size from the type scale), `Button`, `Surface`, `GroupedList` with `ListRow`, `SegmentedControl`, `BenefitChip`, `SampleTag`, `ErrorBanner` (icon plus text, optional retry) and `Icon`. Interactive parts are at least 44 pt, carry accessibility roles and selected states, and use a 120 ms press fade and shrink (slice 4.5). Domain pieces belong in `entities`, not `shared/ui`: `ThemedOfferCard` (`entities/offer`) and `CardRow` (`entities/bank`), built in 4.4b with the `TabBar`, `CardArt`, `IconTile`, `TextLink` and `SelectionMark`. Card pictures follow `tierRank` (1 grey, 2 navy, 3 and above ochre) and carry a plain-text network label, never a logo. The Design system screen (`/design-system`) shows every component in both themes and both languages and is developer-only. Lint rules keep screens on these components; files that predate them sit on two shrinking lists until slice 4.6.
 
 ## Consequences and known limits
 
@@ -83,3 +83,13 @@ Generic components live in `apps/mobile/src/shared/ui/` and use only theme token
 - Fonts and icons on the iPhone (Expo Go): not checked yet, only the web preview was seen. San Francisco's Georgian coverage is still unverified; it does not matter now because the app bundles its own fonts.
 - Dark mode on the real screens, the system status bar and the root background: not applied yet, because the product screens still use unthemed colours (slice 4.6). The theme exists, is saved on the phone and is shown on the developer page only.
 - Whether to use real bank images if a bank allows them (ADR 0003).
+
+## Motion (slice 4.5)
+
+Thesis: cards behave like cards in a wallet. Choosing one lifts it, and a card that fits an offer fans out from the first. Everything else is quiet feedback.
+
+- **Focal moment:** the card-pick pulse on the select mark (grows to 1.1 in 120 ms, settles in 160 ms; a deselect dips to 0.94) and the fan of matched cards on an offer (each card starts over the first, tilted 8 degrees per step, spreads in 220 ms, 40 ms apart, at most 3 waits).
+- **Feedback:** press fade to 0.85 and shrink to 0.98 in 120 ms (full-width rows do not shrink). The segmented control block slides in 160 ms. Banners fade in and rise 6 pt in 220 ms.
+- **Rules kept:** 120 to 220 ms, one easing (0.16, 1, 0.3, 1), no bounce, opacity and transform only, native driver, nothing loops. Under Reduce Motion nothing moves; the press fade and the colour state changes stay.
+- **Deviation from Impeccable:** its playbook allows 500 to 800 ms for a focal entrance. The project rule caps at 220 ms, so the focal moment is two short beats, not one long one. No rule was changed.
+- **Not checked:** the iPhone (feel, frame rate), the real screens (they use the old components until 4.6), a screen reader with Reduce Motion.

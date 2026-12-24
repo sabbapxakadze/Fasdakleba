@@ -1,5 +1,7 @@
 import { Children, Fragment, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+
+import { PressableScale } from "./motion";
 
 import { Text } from "./text";
 import { minTapTarget, radius, space, useTheme } from "./theme";
@@ -60,15 +62,16 @@ type RowProps = {
 export function ListRow({ children, onPress, selected, accessibilityLabel }: RowProps) {
   if (!onPress) return <View style={styles.row}>{children}</View>;
   return (
-    <Pressable
+    <PressableScale
+      scaleTo={1}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+      style={styles.row}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
