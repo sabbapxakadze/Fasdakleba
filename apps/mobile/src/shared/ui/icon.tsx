@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useTheme } from "./theme";
 
-type IconTone = "accent" | "primary" | "muted" | "danger";
+type IconTone = "accent" | "primary" | "muted" | "danger" | "onAccent";
 
 /**
  * Draws one of the icons from icons.ts in a theme colour. An icon is decoration unless a `label`
@@ -27,7 +27,9 @@ export function Icon({
       ? theme.color.text.primary
       : tone === "muted"
         ? theme.color.text.muted
-        : theme.color[tone];
+        : tone === "onAccent"
+          ? theme.color.text.onAccent
+          : theme.color[tone];
   return (
     <View
       accessible={label !== undefined}

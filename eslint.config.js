@@ -117,6 +117,28 @@ export const designSystemConfigs = [
     },
   },
   {
+    // Lucide's main entry holds about 1,600 icons and the bundler includes all of them even when
+    // only a few are used: importing from it added 2.6 MB to the iOS bundle (measured 2026-12-24,
+    // 6.42 MB against 3.82 MB). Import each icon from its own file, in shared/ui/icons.ts.
+    // Importing only a TYPE from the package (for example `LucideIcon`) is fine: it is erased.
+    files: [`${MOBILE_SRC}/**/*.{ts,tsx}`],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        2,
+        {
+          paths: [
+            {
+              name: "lucide-react-native",
+              allowTypeImports: true,
+              message:
+                'Import an icon from its own file, for example `export { default as Tag } from "lucide-react-native/icons/tag"` in shared/ui/icons.ts. The package root pulls every icon into the app.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // A colour written as a string such as "#A61E3C" is allowed only in the theme tokens.
     // (Limit: a colour built inside a template string is not caught, and lint cannot judge
     // arbitrary numbers such as padding: 13. Those stay a review rule.)

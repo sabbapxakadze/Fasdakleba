@@ -1,20 +1,26 @@
+import type { CardProduct, Offer } from "@fasdakleba/contracts";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { CardRow } from "@/entities/bank";
+import { ThemedOfferCard } from "@/entities/offer";
 import { pickLanguage, setLanguage, type Language } from "@/shared/i18n";
 import {
   BenefitChip,
   Button,
+  CardArt,
   ErrorBanner,
   GroupedList,
   Icon,
+  IconTile,
   icons,
   ListRow,
   SampleTag,
   SegmentedControl,
   space,
   Surface,
+  TabBar,
   Text,
   typeScale,
   useTheme,
@@ -55,6 +61,90 @@ const SAMPLES: Record<
   },
 };
 
+// Made-up data for the cards and offers below. Names say "sample" or "test" on purpose.
+const SAMPLE_CARDS: CardProduct[] = [
+  {
+    slug: "s-basic",
+    nameKa: "ნიმუში: ბაზისური ბარათი",
+    nameEn: "Sample: Basic card",
+    network: "visa",
+    kind: "debit",
+    tierRank: 1,
+    isSample: true,
+  },
+  {
+    slug: "s-premium",
+    nameKa: "ნიმუში: პრემიუმ ბარათი",
+    nameEn: "Sample: Premium card",
+    network: "visa",
+    kind: "credit",
+    tierRank: 2,
+    isSample: true,
+  },
+  {
+    slug: "s-gold",
+    nameKa: "ნიმუში: ოქროს ბარათი",
+    nameEn: "Sample: Gold card",
+    network: "mastercard",
+    kind: "credit",
+    tierRank: 3,
+    isSample: true,
+  },
+  {
+    slug: "s-other",
+    nameKa: "ნიმუში: სხვა ქსელი",
+    nameEn: "Sample: Other network",
+    network: "other",
+    kind: "debit",
+    tierRank: 1,
+    isSample: true,
+  },
+];
+
+function sampleOffer(overrides: Partial<Offer>): Offer {
+  return {
+    slug: "sample-offer",
+    titleKa: "5% ქეშბექი სატესტო აფთიაქში",
+    titleEn: "5% cashback at Test Pharmacy",
+    conditionsKa: null,
+    conditionsEn: null,
+    bank: { slug: "sample-bank", nameKa: "სატესტო ბანკი", nameEn: "Sample Bank" },
+    merchant: {
+      slug: "test-pharmacy",
+      nameKa: "სატესტო აფთიაქი",
+      nameEn: "Test Pharmacy",
+      categorySlug: "pharmacy",
+    },
+    benefitType: "cashback_percent",
+    benefitValue: 5,
+    maxBenefitGel: null,
+    minSpendGel: null,
+    channel: "in_store",
+    startsOn: null,
+    endsOn: "2026-12-31",
+    sourceUrl: "https://example.com/sample-offer",
+    lastVerifiedAt: "2026-12-23T10:00:00.000Z",
+    eligibility: [],
+    matchedCards: [],
+    isSample: true,
+    ...overrides,
+  };
+}
+
+const TABS = [
+  { key: "offers", label: "Offers", icon: icons.Tag },
+  { key: "cards", label: "My cards", icon: icons.CreditCard },
+] as const;
+const CATEGORIES = [
+  "pharmacy",
+  "supermarket",
+  "restaurants",
+  "fuel",
+  "electronics",
+  "clothing",
+  "travel",
+];
+
 const TONES: TextTone[] = ["primary", "muted", "accent", "link", "danger", "sample"];
 const THEME_OPTIONS = [
   { value: "system", label: "System" },
@@ -84,6 +174,8 @@ export function DesignSystemScreen() {
   const sample = SAMPLES[language];
   const [scope, setScope] = useState<"mine" | "all">("mine");
   const [chosen, setChosen] = useState<number | null>(1);
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("offers");
+  const [pickedCards, setPickedCards] = useState<string[]>(["s-premium"]);
 
   return (
     <ScrollView
@@ -181,6 +273,109 @@ export function DesignSystemScreen() {
         <ErrorBanner
           message={sample.error}
           retry={{ label: sample.retry, onPress: () => undefined }}
+        />
+      </Section>
+
+      <Section title="Tab bar">
+        <TabBar tabs={TABS} active={tab} onChange={setTab} />
+      </Section>
+
+      <Section title="Card art (rank 1, 2, 3, and another network; mini below)">
+        <View style={styles.iconRow}>
+          {SAMPLE_CARDS.map((card) => (
+            <CardArt key={card.slug} tierRank={card.tierRank} network={card.network} />
+          ))}
+        </View>
+        <View style={styles.iconRow}>
+          {SAMPLE_CARDS.map((card) => (
+            <CardArt
+              key={card.slug}
+              tierRank={card.tierRank}
+              network={card.network}
+              size="mini"
+            />
+          ))}
+        </View>
+      </Section>
+
+      <Section title="Icon tile (categories; the last one is unknown)">
+        <View style={styles.iconRow}>
+          {CATEGORIES.map((slug) => (
+            <View key={slug} style={styles.stack}>
+              <IconTile
+                icon={
+                  {
+                    pharmacy: icons.Pill,
+                    supermarket: icons.ShoppingCart,
+                    restaurants: icons.Utensils,
+                    fuel: icons.Fuel,
+                    electronics: icons.Smartphone,
+                    clothing: icons.Shirt,
+                  }[slug] ?? icons.Tag
+                }
+              />
+            </View>
+          ))}
+        </View>
+      </Section>
+
+      <Section title="Card rows (tap to select)">
+        <GroupedList title="Sample Bank">
+          {SAMPLE_CARDS.map((card) => (
+            <CardRow
+              key={card.slug}
+              card={card}
+              selected={pickedCards.includes(card.slug)}
+              onPress={() =>
+                setPickedCards((now) =>
+                  now.includes(card.slug)
+                    ? now.filter((slug) => slug !== card.slug)
+                    : [...now, card.slug],
+                )
+              }
+            />
+          ))}
+        </GroupedList>
+      </Section>
+
+      <Section title="Offer card">
+        <ThemedOfferCard
+          offer={sampleOffer({})}
+          matchedCards={[{ name: SAMPLE_CARDS[1]!.nameEn, tierRank: 2, network: "visa" }]}
+        />
+        <ThemedOfferCard
+          offer={sampleOffer({
+            titleKa: "სპეციალური შეთავაზება სატესტო ავტოგასამართში",
+            titleEn: "Special offer at Test Fuel Station",
+            merchant: {
+              slug: "test-fuel",
+              nameKa: "სატესტო ავტოგასამართი",
+              nameEn: "Test Fuel Station",
+              categorySlug: "fuel",
+            },
+            benefitType: "other",
+            benefitValue: null,
+            endsOn: null,
+          })}
+        />
+        <ThemedOfferCard
+          offer={sampleOffer({
+            titleKa: "10% ფასდაკლება სატესტო სამოგზაურო სააგენტოში",
+            titleEn: "10% off at Test Travel Agency",
+            merchant: {
+              slug: "test-travel",
+              nameKa: "სატესტო სააგენტო",
+              nameEn: "Test Travel Agency",
+              categorySlug: "travel",
+            },
+            benefitType: "discount_percent",
+            benefitValue: 10,
+            sourceUrl: "http://example.com/not-https",
+          })}
+          matchedCards={[
+            { name: SAMPLE_CARDS[0]!.nameEn, tierRank: 1, network: "visa" },
+            { name: SAMPLE_CARDS[2]!.nameEn, tierRank: 3, network: "mastercard" },
+          ]}
         />
       </Section>
 

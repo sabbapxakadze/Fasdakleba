@@ -19,7 +19,12 @@ async function ruleIds(filePath: string, code: string) {
   const [result] = await eslint.lintText(code, { filePath: src(filePath) });
   return (result?.messages ?? [])
     .map((m) => m.ruleId)
-    .filter((id) => id === "no-restricted-syntax" || id === "no-restricted-imports")
+    .filter(
+      (id) =>
+        id === "no-restricted-syntax" ||
+        id === "no-restricted-imports" ||
+        id === "@typescript-eslint/no-restricted-imports",
+    )
     .sort();
 }
 
@@ -93,6 +98,27 @@ describe("design-system lint rules", () => {
       "no-restricted-imports",
       "no-restricted-syntax",
     ]);
+  });
+
+  it("rejects importing icons from the package root (it bundles all 1,600), allows a type and a single icon file", async () => {
+    expect(
+      await ruleIds(
+        "shared/ui/new-icons.ts",
+        'import { Tag } from "lucide-react-native"; export const a = Tag;',
+      ),
+    ).toEqual(["@typescript-eslint/no-restricted-imports"]);
+    expect(
+      await ruleIds(
+        "shared/ui/new-icons.ts",
+        'import type { LucideIcon } from "lucide-react-native"; export type A = LucideIcon;',
+      ),
+    ).toEqual([]);
+    expect(
+      await ruleIds(
+        "shared/ui/new-icons.ts",
+        'export { default as Tag } from "lucide-react-native/icons/tag";',
+      ),
+    ).toEqual([]);
   });
 
   it("every file in the legacy lists still exists (a migrated or renamed file must leave the list)", async () => {
