@@ -57,11 +57,15 @@ The prototype is `docs/design/direction-prototype.html`. It is an HTML approxima
 | link on surface            | 7.3:1 | 8.4:1              |
 | text on accent             | 7.3:1 | 6.3:1              |
 
-All are above 4.5:1. The other pairs (muted text, sample tag, tab bar, segmented control) were also calculated in the prototype with no failure shown. These numbers move to a script that fails the build in slice 4.3.
+All are above 4.5:1. The other pairs (muted text, sample tag, tab bar, segmented control) were also calculated in the prototype with no failure shown. These numbers are now enforced by `apps/mobile/tests/theme.test.ts` (slice 4.3): 25 named pairs in both themes, run by `pnpm test` and the pre-push hook. A second test fails when a colour token is in no pair and is not listed as decorative.
+
+### Tokens (slice 4.3)
+
+Code: `apps/mobile/src/shared/ui/theme/`. `primitives.ts` holds raw hex values and is read only by `themes.ts`. `themes.ts` holds the meaning tier (`color.bg.surface`, `color.text.muted`, ...) as `lightTheme` and `darkTheme`, both of one `Theme` type. `tokens.ts` holds spacing, radius, tap target and the type scale, shared by both themes. Colours are plain `#RRGGBB` because the contrast maths needs exact values and React Native's support for `oklch()` was not verified. The user's choice (System, Light or Dark, default System) is saved on the phone and read behind the splash screen before the first render.
 
 ## Consequences and known limits
 
-- **Accent near error red.** Pomegranate is close to the usual error colour. Errors and warnings must therefore never rely on colour alone (icon plus text), and slice 4.3 chooses a danger colour that is clearly different in hue and lightness from the accent and checks it. This was not designed yet.
+- **Accent near error red.** Pomegranate is close to the usual error colour. Errors and warnings must therefore never rely on colour alone (icon plus text), and slice 4.3 chooses a danger colour that is clearly different in hue and lightness from the accent and checks it. This was not designed yet. **Decided in 4.3 (2026-12-24): the error colour is a warmer, brighter blood red, `#C8160C` in light and `#FF7A6B` in dark** (hue about 3 to 6 degrees against the accent's 347, and brighter). It is only moderately different from the accent, so icon plus text stays mandatory. A vivid red was dropped because it failed 4.5:1 on a soft red background (4.4), and a deep red and an oxblood were passed over as closer to Pomegranate. The lowest margin is the error banner text in light, 5.1:1.
 - **The sample tag stays amber** (#92400E on #FEF3C7; dark #FCD34D on #3A2F0B) so it does not read as an error or as an accent.
 - **Platform rules.** Impeccable's iOS rules prefer system components and San Francisco. San Francisco has no Georgian that I could verify, so the Georgian-capable font must carry body text. This is checked in 4.2, not assumed.
 - **Icons (4.2).** Lucide through `lucide-react-native` and `react-native-svg` (the version Expo SDK 58 lists), with a curated list in `shared/ui/icons.ts`. Seen rendering in the web preview in Brave. **Not yet checked in Expo Go on the iPhone.**
@@ -73,5 +77,5 @@ All are above 4.5:1. The other pairs (muted text, sample tag, tab bar, segmented
 ## Open questions
 
 - Fonts and icons on the iPhone (Expo Go): not checked yet, only the web preview was seen. San Francisco's Georgian coverage is still unverified; it does not matter now because the app bundles its own fonts.
-- The danger colour and its pair of tokens (slice 4.3).
+- Dark mode on the real screens, the system status bar and the root background: not applied yet, because the product screens still use unthemed colours (slice 4.6). The theme exists, is saved on the phone and is shown on the developer page only.
 - Whether to use real bank images if a bank allows them (ADR 0003).
