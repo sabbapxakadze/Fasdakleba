@@ -4,7 +4,6 @@ import { buildOffersUrl, fetchOffers } from "@/entities/offer/api/fetch-offers";
 import {
   benefitLabel,
   calendarDateToDate,
-  countKnownCards,
   matchedCardInfo,
 } from "@/entities/offer/model/offer-view";
 
@@ -147,11 +146,5 @@ describe("matching display", () => {
       matchedCardInfo({ matchedCards: ["card-2", "gone", "card-1"] }, cards),
     ).toEqual([gold, basic]);
     expect(matchedCardInfo({ matchedCards: [] }, cards)).toEqual([]);
-  });
-
-  it("counts only the chosen cards the API knows", () => {
-    expect(countKnownCards(["a", "b", "c"], ["b"])).toBe(2);
-    expect(countKnownCards([], [])).toBe(0);
-    expect(countKnownCards(["a"], ["a"])).toBe(0);
   });
 });

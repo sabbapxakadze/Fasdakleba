@@ -41,12 +41,3 @@ export function matchedCardInfo(
     return card ? [card] : [];
   });
 }
-
-/** How many of the chosen cards the API knows. It reports the ones it does not know. */
-export function countKnownCards(
-  chosen: readonly string[],
-  unknownCards: readonly string[],
-): number {
-  const unknown = new Set(unknownCards);
-  return chosen.filter((slug) => !unknown.has(slug)).length;
-}

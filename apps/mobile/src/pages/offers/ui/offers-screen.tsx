@@ -7,7 +7,6 @@ import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 import { useBanks } from "@/entities/bank";
 import { useMyCards } from "@/entities/my-cards";
 import {
-  countKnownCards,
   matchedCardInfo,
   OfferCard,
   useOffers,
@@ -134,9 +133,7 @@ export function OffersScreen() {
                   />
                   <Text weight="semibold">
                     {scope === "mine"
-                      ? t("offers.yourCards", {
-                          count: countKnownCards(mine.cards, data.unknownCards),
-                        })
+                      ? t("offers.yourCards", { count: data.total })
                       : t("offers.allHint")}
                   </Text>
                   <TextLink

@@ -66,8 +66,10 @@ export const mobileBoundariesConfig = {
  * Design-system rules (slice 4.4a, CLAUDE.md "Design system rules"): screens and features draw
  * through `shared/ui`, and colours come from the theme, never as raw hex.
  *
- * These files predate the design system and still use raw `Text`/`Pressable`/`Button` or raw hex.
- * The lists may only SHRINK: each file leaves its list in the slice that migrates it (4.6).
+ * The lists may only SHRINK. Slice 4.6 migrated every product screen. One file stays on
+ * LEGACY_RAW_COMPONENTS on purpose: the developer-only Georgian text check page draws each font
+ * by name whatever the app language, which the shared `Text` (font follows the language) cannot
+ * do. LEGACY_RAW_HEX is empty and should stay empty.
  * tests/design-rules.test.ts fails if a listed file no longer exists, so the lists cannot rot.
  */
 export const LEGACY_RAW_COMPONENTS = ["pages/glyphs/ui/glyphs-screen.tsx"];
