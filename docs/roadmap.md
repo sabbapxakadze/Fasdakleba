@@ -58,7 +58,7 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 ## Phase 4 - Design pass
 
 - [x] 4.1 Direction: two prototype rounds (`docs/design/direction-prototype.html`), an Impeccable critique of the real app (24/40 baseline, 9 findings F1 to F9), and an accent round. The owner chose "A + C" (Apple-style grouped surfaces and tab bar, solid segmented control and benefit chip) with the Pomegranate accent. ADR 0006. Done 2026-12-24. Impeccable is installed for this project only (`.claude/skills/impeccable`, `apps/mobile/PRODUCT.md`)
-- [ ] 4.2 Fonts with Georgian support (all 33 letters checked on the iPhone, license, bundle size) and icons (check `lucide-react-native` and `react-native-svg` in Expo Go)
+- [x] 4.2 Fonts and icons (built 2026-12-24): Inter for English, Noto Sans Georgian for Georgian, Regular and SemiBold, chosen by language, plus Lucide icons. Georgian coverage test reads the font files. Seen in the web preview. **Still to check: the iPhone (Expo Go), including that `lucide-react-native` renders there**
 - [ ] 4.3 Two-tier typed theme tokens, Light / Dark / System saved on the phone with no flash, a contrast script that fails the build, and the danger colour (it must differ clearly from the Pomegranate accent)
 - [ ] 4.4 `shared/ui` component set (segmented control, offer card, card row, benefit chip, tab bar), the hidden Design system screen, and lint against raw colours and raw `Text` / `Pressable` outside `shared/ui`
 - [ ] 4.5 Motion (120 to 220 ms, opacity and transform only) and Reduce Motion

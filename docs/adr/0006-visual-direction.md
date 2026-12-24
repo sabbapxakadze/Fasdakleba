@@ -29,7 +29,7 @@ The prototype is `docs/design/direction-prototype.html`. It is an HTML approxima
 4. **Accent: Pomegranate.** One accent, used for selection, the active segment and tab, links and the benefit chip. It is rare on purpose (action and state, not decoration). The pomegranate is a Georgian symbol of abundance, which fits "benefit".
 5. **Neutrals** are plain grey with no tint, so the accent carries the identity.
 6. **Pictures.** Card and merchant pictures are placeholders we draw: flat generic card art by tier (Basic grey, Premium ink navy, Gold ochre, independent of the accent) and a category icon tile. If a bank allows its images, they replace the placeholders. If not, the placeholders stay as the permanent design.
-7. **Font:** Noto Sans Georgian is the candidate used in the prototype (all 33 Georgian letters measured, OFL 1.1). The final font, weights and bundle size are decided in slice 4.2 on the iPhone. Titles and body use one family.
+7. **Font (decided in slice 4.2, 2026-12-24):** two families, chosen by the app language. English uses **Inter** (the FlowDesc font). Georgian uses **Noto Sans Georgian**, because Inter has none of the 33 Georgian letters; Noto also carries Latin letters for names such as "TBC" inside a Georgian sentence. Two weights each: Regular 400 and SemiBold 600, one family for titles and body, no display serif. Both are OFL 1.1 (via `@expo-google-fonts`). The four files add about 810 KB to the app (Inter is 342 KB per weight, Noto 63 KB). Fonts load before the first screen, behind the splash. Georgian coverage is checked by `apps/mobile/tests/fonts.test.ts`, which reads the font files and checks every character of every translation.
 8. **Dark mode from the start**, designed on its own (accent lightens, surfaces step up in lightness), not inverted.
 
 ### Values (calculated in the prototype, not measured on a device)
@@ -64,7 +64,7 @@ All are above 4.5:1. The other pairs (muted text, sample tag, tab bar, segmented
 - **Accent near error red.** Pomegranate is close to the usual error colour. Errors and warnings must therefore never rely on colour alone (icon plus text), and slice 4.3 chooses a danger colour that is clearly different in hue and lightness from the accent and checks it. This was not designed yet.
 - **The sample tag stays amber** (#92400E on #FEF3C7; dark #FCD34D on #3A2F0B) so it does not read as an error or as an accent.
 - **Platform rules.** Impeccable's iOS rules prefer system components and San Francisco. San Francisco has no Georgian that I could verify, so the Georgian-capable font must carry body text. This is checked in 4.2, not assumed.
-- **Icons.** The prototype's icons are hand-drawn paths in the Lucide style. The real set is chosen in 4.2, and `lucide-react-native` plus `react-native-svg` must be verified in Expo Go first.
+- **Icons (4.2).** Lucide through `lucide-react-native` and `react-native-svg` (the version Expo SDK 58 lists), with a curated list in `shared/ui/icons.ts`. Seen rendering in the web preview in Brave. **Not yet checked in Expo Go on the iPhone.**
 - **Navigation change.** The tab bar and the new first screen change the route structure. It is built in slice 4.6, with the contract and tests updated.
 - **Search by shop** (the quick check in front of a till) is not part of Phase 4. It is the "Search and categories" item in Phase 5, and the offers screen leaves room for a search field.
 - **Not checked:** the iPhone itself, Georgian text overflow on narrow screens, large system text, a screen reader, motion, and the English view of the other accents.
@@ -72,6 +72,6 @@ All are above 4.5:1. The other pairs (muted text, sample tag, tab bar, segmented
 
 ## Open questions
 
-- The final font and icon set (slice 4.2).
+- Fonts and icons on the iPhone (Expo Go): not checked yet, only the web preview was seen. San Francisco's Georgian coverage is still unverified; it does not matter now because the app bundles its own fonts.
 - The danger colour and its pair of tokens (slice 4.3).
 - Whether to use real bank images if a bank allows them (ADR 0003).
