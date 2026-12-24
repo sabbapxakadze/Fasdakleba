@@ -60,7 +60,9 @@ function ThemedStack() {
           headerTitleStyle: { color: theme.color.text.primary },
           contentStyle: { backgroundColor: theme.color.bg.page },
         }}
-      />
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
     </>
   );
 }

@@ -91,10 +91,9 @@ describe("design-system lint rules", () => {
   });
 
   it("allows a listed legacy file, and still rejects a new file beside it", async () => {
-    expect(
-      await ruleIds("pages/welcome/ui/welcome-screen.tsx", RAW_HEX + RAW_TEXT),
-    ).toEqual([]);
-    expect(await ruleIds("pages/welcome/ui/new-screen.tsx", RAW_HEX + RAW_TEXT)).toEqual([
+    // glyphs-screen is the last file on LEGACY_RAW_COMPONENTS. No file is left on the hex list.
+    expect(await ruleIds("pages/glyphs/ui/glyphs-screen.tsx", RAW_TEXT)).toEqual([]);
+    expect(await ruleIds("pages/glyphs/ui/new-screen.tsx", RAW_HEX + RAW_TEXT)).toEqual([
       "no-restricted-imports",
       "no-restricted-syntax",
     ]);

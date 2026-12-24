@@ -1,15 +1,15 @@
 // English is the source of truth for the key list. ka.ts must have exactly the same keys
 // (the compiler and tests/i18n.test.ts both check this).
 export const en = {
-  home: {
-    title: "Fasdakleba",
-    hello: "Hello from the iPhone",
-    zodAccepts: "Zod accepts a valid sample: {{value}}",
-    zodRejects: "Zod rejects a bad sample: {{value}}",
-    openGlyphs: "Georgian text check",
-    openOffers: "Offers",
+  settings: {
+    title: "Settings",
     language: "Language",
-    openMyCards: "My cards",
+    theme: "Appearance",
+    themeSystem: "Automatic",
+    themeLight: "Light",
+    themeDark: "Dark",
+    developer: "Developer",
+    openGlyphs: "Georgian text check",
   },
   api: {
     checking: "API: checking...",
@@ -25,6 +25,8 @@ export const en = {
   },
   welcome: {
     title: "Welcome",
+    intro:
+      "Fasdakleba shows card offers and discounts from Georgian banks in one place. Choose the cards you have and you will see only the offers that fit them.",
     note: "You can skip this and change your cards later.",
     continue: "Continue",
     skip: "Skip for now",

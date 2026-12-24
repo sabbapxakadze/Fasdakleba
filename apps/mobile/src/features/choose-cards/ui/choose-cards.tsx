@@ -1,26 +1,18 @@
-import type { Bank, CardProduct } from "@fasdakleba/contracts";
+import type { Bank } from "@fasdakleba/contracts";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  Button,
-  Pressable,
-  SectionList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 
-import { useBanks } from "@/entities/bank";
+import { CardRow, useBanks } from "@/entities/bank";
 import { keepKnownCards, useMyCards } from "@/entities/my-cards";
 import { errorText } from "@/shared/api/error-text";
 import { formatDateTime, localized, pickLanguage } from "@/shared/i18n";
+import { ErrorBanner, GroupedList, SampleTag, space, Text, useTheme } from "@/shared/ui";
 
-type Section = { bank: Bank; data: CardProduct[] };
-
-// One screen: banks are sections, cards are tickable rows. Looks come in Phase 4; this only has
-// to be correct and reachable (tap targets are at least 44 pt high).
+// One screen: each bank is a grouped list, each card a row you tap to choose or un-choose. The
+// choice is saved on the phone only (the server stores nothing per user).
 export function ChooseCards() {
   const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
   const language = pickLanguage(i18n.language);
   const banks = useBanks();
   const mine = useMyCards();
@@ -30,94 +22,83 @@ export function ChooseCards() {
     if (banks.status === "error") {
       return (
         <View style={styles.center}>
-          <Text>{t("myCards.error", { message: errorText(t, banks.error) })}</Text>
-          <Button title={t("myCards.retry")} onPress={banks.refetch} />
+          <ErrorBanner
+            message={t("myCards.error", { message: errorText(t, banks.error) })}
+            retry={{ label: t("myCards.retry"), onPress: () => void banks.refetch() }}
+          />
         </View>
       );
     }
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator />
-        <Text>{t("myCards.loading")}</Text>
-      </View>
-    );
+    return <Loading label={t("myCards.loading")} color={theme.color.accent} />;
   }
   if (!mine.isLoaded) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator />
-        <Text>{t("myCards.loading")}</Text>
-      </View>
-    );
+    return <Loading label={t("myCards.loading")} color={theme.color.accent} />;
   }
   if (banks.data.banks.length === 0) {
     return (
       <View style={styles.center}>
-        <Text>{t("myCards.empty")}</Text>
+        <Text tone="muted">{t("myCards.empty")}</Text>
       </View>
     );
   }
 
   // Cards saved earlier that no bank offers any more are not shown as chosen (and not counted).
   const chosen = new Set(keepKnownCards(mine.cards, banks.data.banks));
-  const sections: Section[] = banks.data.banks.map((bank) => ({
-    bank,
-    data: [...bank.cardProducts].sort((a, b) => a.tierRank - b.tierRank),
-  }));
 
   return (
-    <SectionList
-      sections={sections}
-      keyExtractor={(card) => card.slug}
+    <FlatList<Bank>
+      data={banks.data.banks}
+      keyExtractor={(bank) => bank.slug}
       contentContainerStyle={styles.list}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text>{t("myCards.intro")}</Text>
+          <Text tone="muted">{t("myCards.intro")}</Text>
           {banks.updatedAt &&
           (banks.status === "updating" || banks.status === "offline") ? (
-            <Text style={styles.small}>
+            <Text variant="caption" tone="muted">
               {t("myCards.cached", { date: formatDateTime(banks.updatedAt, language) })}
             </Text>
           ) : null}
-          <Text style={styles.bold}>{t("myCards.chosen", { count: chosen.size })}</Text>
+          <Text weight="semibold">{t("myCards.chosen", { count: chosen.size })}</Text>
           {mine.saveFailed ? (
-            <Text style={styles.warning}>{t("myCards.saveFailed")}</Text>
+            <Text variant="subhead" tone="danger">
+              {t("myCards.saveFailed")}
+            </Text>
           ) : null}
         </View>
       }
-      renderSectionHeader={({ section }) => (
-        <View style={styles.bankHeader}>
-          <Text style={styles.bank}>
-            {localized(section.bank.nameKa, section.bank.nameEn, language)}
-          </Text>
-          {section.bank.isSample ? (
-            <Text style={styles.sample}>{t("myCards.sampleBank")}</Text>
-          ) : null}
+      renderItem={({ item: bank }) => (
+        <View style={styles.bank}>
+          <View style={styles.bankHeader}>
+            <Text variant="footnote" tone="muted" accessibilityRole="header">
+              {localized(bank.nameKa, bank.nameEn, language)}
+            </Text>
+            {bank.isSample ? <SampleTag>{t("myCards.sampleBank")}</SampleTag> : null}
+          </View>
+          <GroupedList>
+            {[...bank.cardProducts]
+              .sort((a, b) => a.tierRank - b.tierRank)
+              .map((card) => (
+                <CardRow
+                  key={card.slug}
+                  card={card}
+                  selected={chosen.has(card.slug)}
+                  onPress={() => mine.toggle(card.slug)}
+                />
+              ))}
+          </GroupedList>
         </View>
       )}
-      renderItem={({ item }) => {
-        const checked = chosen.has(item.slug);
-        return (
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked }}
-            onPress={() => mine.toggle(item.slug)}
-            style={styles.row}
-          >
-            <Text style={styles.box}>{checked ? "✓" : ""}</Text>
-            <View style={styles.rowText}>
-              <Text>{localized(item.nameKa, item.nameEn, language)}</Text>
-              <Text style={styles.small}>
-                {item.network === "other"
-                  ? ""
-                  : `${item.network === "visa" ? "Visa" : "Mastercard"}, `}
-                {t(`myCards.kind.${item.kind}`)}
-              </Text>
-            </View>
-          </Pressable>
-        );
-      }}
     />
+  );
+}
+
+function Loading({ label, color }: { label: string; color: string }) {
+  return (
+    <View style={styles.center}>
+      <ActivityIndicator color={color} />
+      <Text tone="muted">{label}</Text>
+    </View>
   );
 }
 
@@ -126,33 +107,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 12,
-    padding: 16,
+    gap: space.md,
+    padding: space.lg,
   },
-  list: { padding: 16 },
-  header: { gap: 8, paddingBottom: 8 },
-  bold: { fontWeight: "600" },
-  warning: { color: "#a00" },
-  bankHeader: { paddingTop: 16, paddingBottom: 4, gap: 2 },
-  bank: { fontSize: 18, fontWeight: "600" },
-  sample: { fontSize: 12, color: "#a00" },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 48,
-    paddingVertical: 6,
-  },
-  box: {
-    width: 28,
-    height: 28,
-    borderWidth: 2,
-    borderColor: "#444",
-    borderRadius: 4,
-    textAlign: "center",
-    lineHeight: 24,
-    fontWeight: "700",
-  },
-  rowText: { flex: 1 },
-  small: { fontSize: 12 },
+  list: { padding: space.lg, gap: space.lg },
+  header: { gap: space.sm, paddingBottom: space.xs },
+  bank: { gap: space.sm },
+  bankHeader: { flexDirection: "row", alignItems: "center", gap: space.sm },
 });

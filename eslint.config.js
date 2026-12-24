@@ -70,17 +70,8 @@ export const mobileBoundariesConfig = {
  * The lists may only SHRINK: each file leaves its list in the slice that migrates it (4.6).
  * tests/design-rules.test.ts fails if a listed file no longer exists, so the lists cannot rot.
  */
-export const LEGACY_RAW_COMPONENTS = [
-  "features/change-language/ui/language-switcher.tsx",
-  "features/choose-cards/ui/choose-cards.tsx",
-  "pages/glyphs/ui/glyphs-screen.tsx",
-  "pages/home/ui/home-screen.tsx",
-  "pages/welcome/ui/welcome-screen.tsx",
-];
-export const LEGACY_RAW_HEX = [
-  "features/choose-cards/ui/choose-cards.tsx",
-  "pages/welcome/ui/welcome-screen.tsx",
-];
+export const LEGACY_RAW_COMPONENTS = ["pages/glyphs/ui/glyphs-screen.tsx"];
+export const LEGACY_RAW_HEX = [];
 const inSrc = (paths) => paths.map((path) => `${MOBILE_SRC}/${path}`);
 
 /** @type {import("eslint").Linter.Config[]} */

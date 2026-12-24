@@ -11,6 +11,7 @@ export { default as Fuel } from "lucide-react-native/icons/fuel";
 export { default as Percent } from "lucide-react-native/icons/percent";
 export { default as Pill } from "lucide-react-native/icons/pill";
 export { default as Shirt } from "lucide-react-native/icons/shirt";
+export { default as Settings } from "lucide-react-native/icons/settings";
 export { default as ShoppingCart } from "lucide-react-native/icons/shopping-cart";
 export { default as Smartphone } from "lucide-react-native/icons/smartphone";
 export { default as Tag } from "lucide-react-native/icons/tag";

@@ -1,5 +1,5 @@
 import type { OffersScope } from "@fasdakleba/contracts";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
@@ -67,7 +67,6 @@ export function OffersScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: t("offers.title") }} />
       {!data && status === "error" ? (
         <View style={styles.center}>
           <ErrorBanner

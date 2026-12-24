@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
  * config small fake files and requires the right verdict for each.
  *
  * The importing file is fake text (lintText); the file it imports must really exist so the
- * plugin can resolve it. Today the real files are app/index.tsx and pages/home.
+ * plugin can resolve it. Today the real files are app/_layout.tsx and pages/settings.
  */
 const repoRoot = resolve(import.meta.dirname, "../../..");
 const eslint = new ESLint({ cwd: repoRoot });
@@ -25,28 +25,31 @@ describe("FSD layer rules", () => {
     expect(
       await boundaryErrors(
         "app/x.tsx",
-        'import { HomeScreen } from "@/pages/home"; HomeScreen;',
+        'import { SettingsScreen } from "@/pages/settings"; SettingsScreen;',
       ),
     ).toEqual([]);
   });
 
   it("rejects an import from a higher layer through the @/ alias (pages -> app)", async () => {
-    const errors = await boundaryErrors("pages/home/ui/x.ts", 'import "@/app/_layout";');
+    const errors = await boundaryErrors(
+      "pages/settings/ui/x.ts",
+      'import "@/app/_layout";',
+    );
     expect(errors.map((e) => e.ruleId)).toEqual(["boundaries/dependencies"]);
   });
 
   it("rejects the same upward import written as a relative path (shared -> pages)", async () => {
-    const errors = await boundaryErrors("shared/x.ts", 'import "../pages/home";');
+    const errors = await boundaryErrors("shared/x.ts", 'import "../pages/settings";');
     expect(errors.map((e) => e.ruleId)).toEqual(["boundaries/dependencies"]);
   });
 
   it("rejects an upward import through the alias (shared -> pages)", async () => {
-    const errors = await boundaryErrors("shared/x.ts", 'import "@/pages/home";');
+    const errors = await boundaryErrors("shared/x.ts", 'import "@/pages/settings";');
     expect(errors.map((e) => e.ruleId)).toEqual(["boundaries/dependencies"]);
   });
 
-  it("rejects an import between two slices of the same layer (pages/other -> pages/home)", async () => {
-    const errors = await boundaryErrors("pages/other/x.ts", 'import "@/pages/home";');
+  it("rejects an import between two slices of the same layer (pages/other -> pages/settings)", async () => {
+    const errors = await boundaryErrors("pages/other/x.ts", 'import "@/pages/settings";');
     expect(errors.map((e) => e.ruleId)).toEqual(["boundaries/dependencies"]);
   });
 

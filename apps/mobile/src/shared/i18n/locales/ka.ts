@@ -3,15 +3,15 @@ import type { en, Translation } from "./en";
 // UNVERIFIED wording: written by Claude, not yet read by a native speaker.
 // Placeholders such as {{value}} must stay exactly as in en.ts (a test checks this).
 export const ka: Translation<typeof en> = {
-  home: {
-    title: "Fasdakleba",
-    hello: "გამარჯობა ტელეფონიდან",
-    zodAccepts: "Zod იღებს სწორ ნიმუშს: {{value}}",
-    zodRejects: "Zod უარყოფს არასწორ ნიმუშს: {{value}}",
-    openGlyphs: "ქართული ტექსტის შემოწმება",
-    openOffers: "შეთავაზებები",
+  settings: {
+    title: "პარამეტრები",
     language: "ენა",
-    openMyCards: "ჩემი ბარათები",
+    theme: "გარეგნობა",
+    themeSystem: "ავტომატური",
+    themeLight: "ღია",
+    themeDark: "მუქი",
+    developer: "დეველოპერისთვის",
+    openGlyphs: "ქართული ტექსტის შემოწმება",
   },
   api: {
     checking: "API: მოწმდება...",
@@ -27,6 +27,8 @@ export const ka: Translation<typeof en> = {
   },
   welcome: {
     title: "კეთილი იყოს თქვენი მობრძანება",
+    intro:
+      "ფასდაკლება აჩვენებს ქართული ბანკების ბარათების შეთავაზებებს ერთ ადგილას. აირჩიეთ თქვენი ბარათები და ნახავთ მხოლოდ მათზე მოქმედ შეთავაზებებს.",
     note: "შეგიძლიათ გამოტოვოთ და ბარათები მოგვიანებით შეცვალოთ.",
     continue: "გაგრძელება",
     skip: "ახლა გამოტოვება",
