@@ -24,6 +24,40 @@ function whereFor(filter: OfferFilter): SQL | undefined {
   );
 }
 
+/** The columns and joins every offer query needs, so the list and the single offer cannot drift apart. */
+function selectOffers(db: Database) {
+  return db
+    .select({
+      id: offers.id,
+      slug: offers.slug,
+      titleKa: offers.titleKa,
+      titleEn: offers.titleEn,
+      conditionsKa: offers.conditionsKa,
+      conditionsEn: offers.conditionsEn,
+      benefitType: offers.benefitType,
+      benefitValue: offers.benefitValue,
+      maxBenefitGel: offers.maxBenefitGel,
+      minSpendGel: offers.minSpendGel,
+      channel: offers.channel,
+      startsOn: offers.validFrom,
+      endsOn: offers.validTo,
+      sourceUrl: offers.sourceUrl,
+      lastVerifiedAt: offers.lastVerifiedAt,
+      isSample: offers.isSample,
+      bankSlug: banks.slug,
+      bankNameKa: banks.nameKa,
+      bankNameEn: banks.nameEn,
+      merchantSlug: merchants.slug,
+      merchantNameKa: merchants.nameKa,
+      merchantNameEn: merchants.nameEn,
+      categorySlug: categories.slug,
+    })
+    .from(offers)
+    .innerJoin(banks, eq(offers.bankId, banks.id))
+    .innerJoin(merchants, eq(offers.merchantId, merchants.id))
+    .innerJoin(categories, eq(merchants.categoryId, categories.id));
+}
+
 /**
  * Drizzle queries only. The database applies the filter, the order and the page, so the
  * work per request depends on the page size, not on how many offers exist.
@@ -47,42 +81,24 @@ export function createOffersRepository(db: Database) {
     /** One page of offers that pass the filter, ending soonest first. */
     async findOfferPage(filter: OfferFilter, page: { limit: number; offset: number }) {
       return (
-        db
-          .select({
-            id: offers.id,
-            slug: offers.slug,
-            titleKa: offers.titleKa,
-            titleEn: offers.titleEn,
-            conditionsKa: offers.conditionsKa,
-            conditionsEn: offers.conditionsEn,
-            benefitType: offers.benefitType,
-            benefitValue: offers.benefitValue,
-            maxBenefitGel: offers.maxBenefitGel,
-            minSpendGel: offers.minSpendGel,
-            channel: offers.channel,
-            startsOn: offers.validFrom,
-            endsOn: offers.validTo,
-            sourceUrl: offers.sourceUrl,
-            lastVerifiedAt: offers.lastVerifiedAt,
-            isSample: offers.isSample,
-            bankSlug: banks.slug,
-            bankNameKa: banks.nameKa,
-            bankNameEn: banks.nameEn,
-            merchantSlug: merchants.slug,
-            merchantNameKa: merchants.nameKa,
-            merchantNameEn: merchants.nameEn,
-            categorySlug: categories.slug,
-          })
-          .from(offers)
-          .innerJoin(banks, eq(offers.bankId, banks.id))
-          .innerJoin(merchants, eq(offers.merchantId, merchants.id))
-          .innerJoin(categories, eq(merchants.categoryId, categories.id))
+        selectOffers(db)
           .where(whereFor(filter))
           // Ending soonest first; offers with an unknown end last; slug breaks ties.
           .orderBy(sql`${offers.validTo} asc nulls last`, asc(offers.slug))
           .limit(page.limit)
           .offset(page.offset)
       );
+    },
+
+    /**
+     * One offer by slug, only if it may be shown today (the same permission and date rules as the
+     * list). An unknown, unpermitted or expired offer gives no row.
+     */
+    async findOfferBySlug(slug: string, today: string) {
+      const [row] = await selectOffers(db)
+        .where(and(eq(offers.slug, slug), whereFor({ today })))
+        .limit(1);
+      return row;
     },
 
     /** How many offers pass the filter in total (the count behind the pages). */

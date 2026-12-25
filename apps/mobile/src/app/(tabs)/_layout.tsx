@@ -33,7 +33,10 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: theme.color.bg.bar },
+        headerStyle: {
+          backgroundColor: theme.color.bg.bar,
+          borderBottomColor: theme.color.border.hairline,
+        },
         headerTintColor: theme.color.accent,
         headerTitleStyle: { color: theme.color.text.primary },
         sceneStyle: { backgroundColor: theme.color.bg.page },

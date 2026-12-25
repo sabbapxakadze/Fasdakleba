@@ -56,6 +56,8 @@ function ThemedStack() {
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.color.bg.bar },
+          // The native stack header draws a white line under itself; in dark mode it glared.
+          headerShadowVisible: false,
           headerTintColor: theme.color.accent,
           headerTitleStyle: { color: theme.color.text.primary },
           contentStyle: { backgroundColor: theme.color.bg.page },

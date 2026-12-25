@@ -2,7 +2,7 @@ import { ESLint } from "eslint";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 /**
  * Why this test exists: the design-system lint rules live in the root eslint.config.js. If a
@@ -30,6 +30,11 @@ async function ruleIds(filePath: string, code: string) {
 
 const RAW_HEX = 'export const color = "#A61E3C";';
 const RAW_TEXT = 'import { Text } from "react-native"; export const T = Text;';
+
+// The first lint call in this file loads the whole ESLint setup (type-aware rules, import
+// resolver). That took 5 to 6.6 s on a busy machine and tripped Vitest's 5 s default, so the
+// timeout is raised for this file only. It is a slow start, not a hang.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("design-system lint rules", () => {
   it("rejects a raw hex colour in a screen", async () => {

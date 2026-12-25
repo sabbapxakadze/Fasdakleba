@@ -11,5 +11,6 @@ export function createOffersRouter(db: Database, clock: () => Date): RouterType 
   );
   const router = Router();
   router.get("/offers", controller.list);
+  router.get("/offers/:slug", controller.detail);
   return router;
 }

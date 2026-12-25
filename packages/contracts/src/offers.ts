@@ -97,6 +97,21 @@ const wholeNumber = (min: number, max: number) =>
     .transform(Number)
     .pipe(z.number().min(min).max(max));
 
+/** `cards` in a query string: a comma-separated list of card product slugs, each listed once. */
+const cardsParamSchema = z
+  .string()
+  .transform((value) => value.split(","))
+  .pipe(
+    z
+      .array(slugSchema)
+      .min(1)
+      .max(MAX_CARDS_PER_REQUEST)
+      .refine(
+        (slugs) => new Set(slugs).size === slugs.length,
+        "List each card only once.",
+      ),
+  );
+
 /**
  * The query string of GET /api/v1/offers. `cards` is a comma-separated list of card product
  * slugs, for example `?cards=sample-bank-1-sample-basic,sample-bank-2-sample-gold`.
@@ -105,20 +120,7 @@ const wholeNumber = (min: number, max: number) =>
  */
 export const offersQuerySchema = z
   .object({
-    cards: z
-      .string()
-      .transform((value) => value.split(","))
-      .pipe(
-        z
-          .array(slugSchema)
-          .min(1)
-          .max(MAX_CARDS_PER_REQUEST)
-          .refine(
-            (slugs) => new Set(slugs).size === slugs.length,
-            "List each card only once.",
-          ),
-      )
-      .optional(),
+    cards: cardsParamSchema.optional(),
     scope: offersScopeSchema.optional(),
     limit: wholeNumber(1, MAX_PAGE_SIZE).optional(),
     offset: wholeNumber(0, 1_000_000).optional(),
@@ -130,7 +132,20 @@ export const offersQuerySchema = z
     offset: query.offset ?? 0,
   }));
 
+/** The path of GET /api/v1/offers/:slug. A slug is checked before it goes near the database. */
+export const offerParamsSchema = z.object({ slug: slugSchema });
+
+/** The query string of GET /api/v1/offers/:slug. `cards` only fills `matchedCards`. */
+export const offerDetailQuerySchema = z
+  .object({ cards: cardsParamSchema.optional() })
+  .transform((query) => ({ cards: query.cards }));
+
+/** One current offer. An expired or unknown offer is a 404 error, never an empty answer. */
+export const offerResponseSchema = z.object({ offer: offerSchema });
+
 export type Eligibility = z.infer<typeof eligibilitySchema>;
 export type Offer = z.infer<typeof offerSchema>;
 export type OffersResponse = z.infer<typeof offersResponseSchema>;
 export type OffersQuery = z.infer<typeof offersQuerySchema>;
+export type OfferDetailQuery = z.infer<typeof offerDetailQuerySchema>;
+export type OfferResponse = z.infer<typeof offerResponseSchema>;

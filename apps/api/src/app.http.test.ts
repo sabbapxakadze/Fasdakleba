@@ -8,6 +8,7 @@ import {
   categoriesResponseSchema,
   healthResponseSchema,
   merchantsResponseSchema,
+  offerResponseSchema,
   offersResponseSchema,
 } from "@fasdakleba/contracts";
 import { createApp } from "./app.js";
@@ -353,5 +354,85 @@ describe("error handler", () => {
       details: { bank: "Unknown bank" },
     });
     expect(apiErrorResponseSchema.safeParse(res.body).success).toBe(true);
+  });
+});
+
+// Why these tests exist: the single-offer call is what an offer link, and later a saved offer,
+// opens. It must follow the SAME rules as the list (permission, dates), say the same thing as the
+// list, never reveal whether a hidden offer exists, and reject a bad slug before the database.
+describe("GET /api/v1/offers/:slug", () => {
+  const card = "sample-bank-1-sample-premium";
+
+  it("answers 200 with one offer, valid against the contract", async () => {
+    await seedSampleData(db, NOW);
+    const res = await request(offersApp).get("/api/v1/offers/sample-offer-pharmacy-card");
+    expect(res.status).toBe(200);
+    expect(offerResponseSchema.safeParse(res.body).success).toBe(true);
+    expect(res.body.offer.slug).toBe("sample-offer-pharmacy-card");
+    expect(res.body.offer.matchedCards).toEqual([]);
+  });
+
+  it("gives exactly the offer the list gives, so the two can never disagree", async () => {
+    await seedSampleData(db, NOW);
+    const list = await request(offersApp).get(`/api/v1/offers?cards=${card}&scope=all`);
+    expect(list.body.offers.length).toBeGreaterThan(3);
+    for (const fromList of list.body.offers) {
+      const one = await request(offersApp).get(
+        `/api/v1/offers/${fromList.slug}?cards=${card}`,
+      );
+      expect(one.status).toBe(200);
+      expect(one.body.offer).toEqual(fromList);
+    }
+  });
+
+  it("fills matchedCards from ?cards= and ignores a card that does not exist", async () => {
+    await seedSampleData(db, NOW);
+    const matched = await request(offersApp).get(
+      `/api/v1/offers/sample-offer-pharmacy-card?cards=${card}`,
+    );
+    expect(matched.body.offer.matchedCards).toEqual([card]);
+    const stale = await request(offersApp).get(
+      "/api/v1/offers/sample-offer-pharmacy-card?cards=removed-card",
+    );
+    expect(stale.status).toBe(200);
+    expect(stale.body.offer.matchedCards).toEqual([]);
+  });
+
+  it("answers 404 the same way for an expired, an upcoming, an unknown and an unpermitted offer", async () => {
+    await seedSampleData(db, NOW);
+    const bankId = await addBank(db, "real-bank", { dataPermission: "asked" });
+    const merchantId = await addMerchant(
+      db,
+      await addCategory(db, "test-only-category"),
+      "shop",
+    );
+    await addOffer(db, bankId, merchantId, { slug: "real-offer", isSample: false });
+
+    const bodies: unknown[] = [];
+    for (const slug of [
+      "sample-offer-electronics-expired",
+      "sample-offer-pharmacy-upcoming",
+      "no-such-offer",
+      "real-offer",
+    ]) {
+      const res = await request(offersApp).get(`/api/v1/offers/${slug}`);
+      expect(res.status).toBe(404);
+      expect(apiErrorResponseSchema.safeParse(res.body).success).toBe(true);
+      expect(res.body.error.code).toBe("not_found");
+      bodies.push(res.body.error.message);
+    }
+    // One message for all four: the answer never says which of them it was.
+    expect(new Set(bodies).size).toBe(1);
+  });
+
+  it("answers a malformed slug or card list with a 400 that echoes nothing", async () => {
+    const badSlug = await request(offersApp).get("/api/v1/offers/Bad%20Slug%27--");
+    expect(badSlug.status).toBe(400);
+    expect(badSlug.body.error.code).toBe("bad_request");
+    expect(JSON.stringify(badSlug.body)).not.toContain("Bad Slug");
+    const badCards = await request(offersApp).get(
+      "/api/v1/offers/sample-offer-pharmacy-card?cards=a,a",
+    );
+    expect(badCards.status).toBe(400);
   });
 });

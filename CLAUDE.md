@@ -169,7 +169,7 @@ The mobile app: `cd apps/mobile` then `npx expo start --lan` (see `docs/local-se
 
 The API listens on 127.0.0.1 by default. Set `HOST=0.0.0.0` in `apps/api/.env` only when the iPhone must reach it, and add the firewall rule and `apps/mobile/.env` (`docs/local-setup.md`, section 6).
 
-More commands are added as slices land. The API serves `GET /api/health` and, versioned, `GET /api/v1/banks`, `/categories`, `/merchants?category=<slug>` and `/offers?cards=&scope=&limit=&offset=` (current offers, filtered and paged; `scope=all` returns every offer and still marks the ones that fit `cards`).
+More commands are added as slices land. The API serves `GET /api/health` and, versioned, `GET /api/v1/banks`, `/categories`, `/merchants?category=<slug>` and `/offers?cards=&scope=&limit=&offset=` (current offers, filtered and paged; `scope=all` returns every offer and still marks the ones that fit `cards`) and `/offers/:slug?cards=` (one current offer; expired, unknown and unpermitted offers are the same 404).
 
 Version note: TypeScript is pinned to 6.0.x (`~6.0.3`) because typescript-eslint 8.76 refuses TypeScript 7 (found in slice 0.1). Revisit when typescript-eslint supports 7.
 

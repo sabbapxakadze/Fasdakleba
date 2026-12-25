@@ -41,3 +41,17 @@ export function matchedCardInfo(
     return card ? [card] : [];
   });
 }
+
+/**
+ * The conditions text in the user's language. Either language may be missing: an English reader
+ * gets Georgian when there is no English, and a Georgian reader gets English only when there is no
+ * Georgian. Returns null when the offer has no conditions at all (the section is then left out).
+ */
+export function conditionsText(
+  offer: Pick<Offer, "conditionsKa" | "conditionsEn">,
+  language: "ka" | "en",
+): string | null {
+  return language === "en"
+    ? (offer.conditionsEn ?? offer.conditionsKa)
+    : (offer.conditionsKa ?? offer.conditionsEn);
+}

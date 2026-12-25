@@ -70,10 +70,11 @@ Done when the API returns valid seed offers over HTTP, every rule has a test see
 
 ## Phase 5 - Offer experience
 
-- [ ] Offer detail: conditions, dates, cap, minimum spend, source link, last-verified date
-- [ ] Expiry handling (ending soon, expired hidden, unknown end date marked)
+- [x] 5.1 Offer detail: conditions, dates, cap, minimum spend, where (in store or online), your matching cards, source link, last-verified date. New `GET /api/v1/offers/:slug` (same permission and date rules as the list, one 404 for expired, unknown and unpermitted, slug checked before the database, `?cards=` fills `matchedCards`), `OfferDetail` and `/offer/[slug]` in the app (opens at once with the copy from the list, then asks the server; "no longer available" and error states). The top of each offer card opens it. Seen in a headless Chromium with screenshots (English, Georgian, light, dark, error state). **Still to check: the iPhone, large system text, a native speaker for the new Georgian text, the Georgian date months (this browser shows English months; the iPhone engine did show Georgian ones in slice 2.4)**. Not covered: opening an offer cold while offline (no saved copy of single offers yet; it shows the error with retry)
+- [x] 5.1 Expiry handling: "Ends today", "Ends tomorrow" and "N days left" (7 days or fewer, `ENDING_SOON_DAYS`) on the card and the detail screen; expired stays hidden on the server and again on the phone, including on the detail screen; an unknown end date is said out loud and never gets an ending-soon note
 - [ ] Search and categories
 - [ ] Save offers on the device
+- [ ] Reminder before a saved offer ends: a local notification scheduled on the phone (no server, no device token, nothing about the user leaves the phone). Asks for notification permission only when the user saves their first offer, and says why
 - [ ] Empty states and error states with real wording
 - [ ] End-to-end tests for the main journeys (tool chosen with the owner)
 
@@ -95,6 +96,24 @@ Nothing here starts before the owner says so. Hosting is chosen at 7.3 by compar
 - [ ] 7.3 First deploy: host chosen, settings recorded in a file in the repo, a smoke test; owner creates accounts and pastes secrets into the host's dashboard (never in chat)
 - [ ] 7.4 Security pass (including `pnpm audit` and a re-check that logs hold no query strings or addresses), uptime check, backups if the data cannot be rebuilt from scripts
 - [ ] 7.5 App release preparation: privacy policy (Georgian and English), company and Apple Developer Program as an organization, TestFlight, store listing (English text; Georgian is not an App Store Connect metadata language per the research), monetization decision (nothing paid and no ads at launch unless clearly labeled)
+
+## Ideas, not scheduled
+
+A parking lot, so ideas are written down without being promised. At the start of each phase, look here and pull in what fits. Anything that needs a server write or per-user data gets an ADR first. Added 2026-12-24 from a recommendation list; none of these has been validated with users.
+
+- Best offer across my cards for a shop: search "pharmacy" and see which of my cards gives the most (fits Phase 5 beside search)
+- Sort and filter by bank, ending soon, biggest benefit (fits Phase 5)
+- Share an offer: the phone's share sheet sends the shop, benefit and source link
+- An "About the data" screen: where offers come from, how often they are re-checked, what "last verified" means (also useful when asking the banks for permission)
+- "Report a wrong offer": needs a server write route, which breaks the read-only rule, so it needs its own ADR (admin protection, spam). The safe first version is an email link
+- Push notifications from a server ("new offer for your card"): needs a device token per user, so it conflicts with "the server stores no per-user data". Needs an ADR; the local reminder in Phase 5 does not
+- Near me (location): needs location permission and shop coordinates we do not have; wait for real data
+- iOS widget for "ending soon": after the app is on TestFlight
+- Premium plan: see "Money" below
+
+### Money (recommendation, owner decides)
+
+Recommended: **free at launch, no premium plan, no ads.** Reasons, all from `reports/Georgian bank offers app feasibility.md`: no source shows a payer; the market is small; the report found no Georgian price for ads, affiliate deals or sponsored placement, and treats consumer subscriptions as less plausible than placements or per-lead fees (untested); Google Play cannot take payments from a Georgian account (not checked for Apple in-app purchases from Georgia). The thing to test next is whether banks or merchants would pay for placement or leads. If anything is ever paid for, it is labeled "sponsored" (CLAUDE.md, Georgian advertising law). Revisit after real use: candidates for a paid tier would be features that cost the user nothing to lose (reminders, widgets), never the offers themselves. Owner decision: not yet recorded.
 
 ## Later (not planned)
 

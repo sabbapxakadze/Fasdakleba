@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { eligibilitySchema, offerSchema, offersQuerySchema } from "./offers.js";
+import {
+  eligibilitySchema,
+  offerDetailQuerySchema,
+  offerParamsSchema,
+  offerSchema,
+  offersQuerySchema,
+} from "./offers.js";
 
 // Why these tests exist: the offer shape is what the app will render, so a date that is not a
 // plain calendar date, or an eligibility rule that is missing its target, must be rejected
@@ -122,5 +128,34 @@ describe("offersQuerySchema", () => {
   it("accepts exactly 50 cards and a limit of exactly 100", () => {
     const cards = Array.from({ length: 50 }, (_, i) => `card-${i}`).join(",");
     expect(offersQuerySchema.safeParse({ cards, limit: "100" }).success).toBe(true);
+  });
+});
+
+// Why these tests exist: the single-offer call takes a slug from the path and cards from the
+// query. Both come from outside, so a bad value must stop at the contract, not at the database.
+describe("single offer request", () => {
+  it("accepts a slug and an optional card list", () => {
+    expect(offerParamsSchema.safeParse({ slug: "sample-offer-1" }).success).toBe(true);
+    expect(offerDetailQuerySchema.parse({}).cards).toBeUndefined();
+    expect(offerDetailQuerySchema.parse({ cards: "a-card,b-card" }).cards).toEqual([
+      "a-card",
+      "b-card",
+    ]);
+  });
+
+  it.each([
+    ["an empty slug", ""],
+    ["an uppercase slug", "Offer"],
+    ["a slug with a space", "an offer"],
+    ["a slug with a quote", "offer'--"],
+    ["a slug over 100 characters", "a".repeat(101)],
+  ])("rejects %s", (_name, slug) => {
+    expect(offerParamsSchema.safeParse({ slug }).success).toBe(false);
+  });
+
+  it("rejects the same card twice, like the list does", () => {
+    expect(offerDetailQuerySchema.safeParse({ cards: "a-card,a-card" }).success).toBe(
+      false,
+    );
   });
 });

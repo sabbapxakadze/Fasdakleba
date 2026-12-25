@@ -4,16 +4,11 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 
-import { useBanks } from "@/entities/bank";
+import { buildCardInfoMap, useBanks } from "@/entities/bank";
 import { useMyCards } from "@/entities/my-cards";
-import {
-  matchedCardInfo,
-  OfferCard,
-  useOffers,
-  type MatchedCard,
-} from "@/entities/offer";
+import { matchedCardInfo, OfferCard, useOffers } from "@/entities/offer";
 import { errorText } from "@/shared/api/error-text";
-import { formatDateTime, localized, pickLanguage } from "@/shared/i18n";
+import { formatDateTime, pickLanguage } from "@/shared/i18n";
 import {
   Button,
   ErrorBanner,
@@ -45,22 +40,7 @@ export function OffersScreen() {
   const { data, status } = offers;
 
   const cardBySlug = useMemo(
-    () =>
-      new Map<string, MatchedCard>(
-        (banks.data?.banks ?? []).flatMap((bank) =>
-          bank.cardProducts.map(
-            (card) =>
-              [
-                card.slug,
-                {
-                  name: localized(card.nameKa, card.nameEn, language),
-                  tierRank: card.tierRank,
-                  network: card.network,
-                },
-              ] as const,
-          ),
-        ),
-      ),
+    () => buildCardInfoMap(banks.data?.banks ?? [], language),
     [banks.data, language],
   );
 
@@ -83,7 +63,13 @@ export function OffersScreen() {
           data={data.offers}
           keyExtractor={(offer) => offer.slug}
           renderItem={({ item }) => (
-            <OfferCard offer={item} matchedCards={matchedCardInfo(item, cardBySlug)} />
+            <OfferCard
+              offer={item}
+              matchedCards={matchedCardInfo(item, cardBySlug)}
+              onOpen={() =>
+                router.push({ pathname: "/offer/[slug]", params: { slug: item.slug } })
+              }
+            />
           )}
           contentContainerStyle={styles.list}
           ListHeaderComponent={

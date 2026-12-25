@@ -18,6 +18,7 @@ void i18next.use(initReactI18next).init({
 
 export { i18next };
 export { formatDate, formatDateTime, isLocaleSupported } from "./format-date";
+export { formatAmount } from "./format-number";
 export { GEORGIAN_LETTERS } from "./georgian-alphabet";
 export { localized } from "./localized";
 export { pickLanguage, type Language } from "./language";

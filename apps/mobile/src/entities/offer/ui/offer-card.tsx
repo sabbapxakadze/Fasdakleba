@@ -8,7 +8,9 @@ import {
   BenefitChip,
   CardArt,
   FanIn,
+  Icon,
   IconTile,
+  PressableScale,
   icons,
   SampleTag,
   space,
@@ -19,8 +21,10 @@ import {
 } from "@/shared/ui";
 
 import { categoryIconKey, type CategoryIconKey } from "../model/category-icon";
+import { expiryNote, todayInTbilisi } from "../model/expiry";
 import { benefitLabel, calendarDateToDate } from "../model/offer-view";
 import { isSafeSourceUrl } from "../model/safe-source-url";
+import { expiryText } from "./expiry-text";
 
 // The offer card of ADR 0006, decision 3. It always shows the bank, the end date (or that it is
 // unknown), the source, when the offer was last verified, and a label on sample data.
@@ -44,9 +48,12 @@ export type MatchedCard = { name: string; tierRank: number; network: CardNetwork
 export function OfferCard({
   offer,
   matchedCards = [],
+  onOpen,
 }: {
   offer: Offer;
   matchedCards?: MatchedCard[];
+  /** Makes the top of the card (the part that says what the offer is) open the detail screen. */
+  onOpen?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();
@@ -57,22 +64,40 @@ export function OfferCard({
       ? t(benefit.key)
       : t(benefit.key, { value: benefit.value });
   const sourceUrl = offer.sourceUrl;
+  const note = expiryNote(offer.endsOn, todayInTbilisi(new Date()));
+  const title = localized(offer.titleKa, offer.titleEn, language);
+
+  const header = (
+    <View style={styles.header}>
+      <IconTile icon={CATEGORY_ICONS[categoryIconKey(offer.merchant.categorySlug)]} />
+      <View style={styles.headerText}>
+        {offer.isSample ? <SampleTag>{t("offers.sample")}</SampleTag> : null}
+        <Text variant="headline" weight="semibold">
+          {title}
+        </Text>
+        <Text variant="subhead" tone="muted">
+          {localized(offer.bank.nameKa, offer.bank.nameEn, language)} -{" "}
+          {localized(offer.merchant.nameKa, offer.merchant.nameEn, language)}
+        </Text>
+      </View>
+      {onOpen ? <Icon icon={icons.ChevronRight} tone="muted" size={20} /> : null}
+    </View>
+  );
 
   return (
     <Surface style={styles.card}>
-      <View style={styles.header}>
-        <IconTile icon={CATEGORY_ICONS[categoryIconKey(offer.merchant.categorySlug)]} />
-        <View style={styles.headerText}>
-          {offer.isSample ? <SampleTag>{t("offers.sample")}</SampleTag> : null}
-          <Text variant="headline" weight="semibold">
-            {localized(offer.titleKa, offer.titleEn, language)}
-          </Text>
-          <Text variant="subhead" tone="muted">
-            {localized(offer.bank.nameKa, offer.bank.nameEn, language)} -{" "}
-            {localized(offer.merchant.nameKa, offer.merchant.nameEn, language)}
-          </Text>
-        </View>
-      </View>
+      {onOpen ? (
+        <PressableScale
+          scaleTo={0.99}
+          accessibilityRole="button"
+          accessibilityLabel={`${title}. ${t("offers.openDetails")}`}
+          onPress={onOpen}
+        >
+          {header}
+        </PressableScale>
+      ) : (
+        header
+      )}
 
       <BenefitChip>{benefitText}</BenefitChip>
 
@@ -102,6 +127,11 @@ export function OfferCard({
                 })
               : t("offers.endUnknown")}
           </Text>
+          {note ? (
+            <Text variant="subhead" tone="danger" weight="semibold">
+              {expiryText(t, note)}
+            </Text>
+          ) : null}
           <Text variant="caption" tone="muted">
             {t("offers.verified", {
               date: formatDate(new Date(offer.lastVerifiedAt), language, "Asia/Tbilisi"),

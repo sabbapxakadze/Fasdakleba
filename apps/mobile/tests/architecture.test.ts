@@ -1,6 +1,6 @@
 import { ESLint } from "eslint";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 /**
  * Why this test exists: the FSD layer rule lives in the root eslint.config.js. If its resolver
@@ -19,6 +19,11 @@ async function boundaryErrors(filePath: string, code: string) {
   const [result] = await eslint.lintText(code, { filePath: src(filePath) });
   return (result?.messages ?? []).filter((m) => m.ruleId?.startsWith("boundaries/"));
 }
+
+// The first lint call in this file loads the whole ESLint setup (type-aware rules, import
+// resolver). That took 5 to 6.6 s on a busy machine and tripped Vitest's 5 s default, so the
+// timeout is raised for this file only. It is a slow start, not a hang.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("FSD layer rules", () => {
   it("allows an import from a lower layer (app -> pages)", async () => {
