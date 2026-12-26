@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 
+import { ReminderEffects } from "@/features/offer-reminders";
 import { applySavedLanguage } from "@/shared/i18n"; // importing it also starts translations
 import { useAppFonts } from "@/shared/ui/fonts/use-app-fonts";
 import {
@@ -41,6 +42,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider initialPreference={themePreference}>
         <ThemedStack />
+        <ReminderEffects />
       </ThemeProvider>
     </QueryClientProvider>
   );

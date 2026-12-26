@@ -13,6 +13,7 @@ export type Theme = {
       accentSoft: string; // benefit chip background
       dangerSoft: string; // error banner background
       sample: string; // "sample data" tag background
+      scrim: string; // the dimming layer behind a dialog (drawn at `scrimOpacity`)
     };
     text: {
       primary: string;
@@ -42,6 +43,7 @@ export const lightTheme: Theme = {
       accentSoft: pomegranate[50],
       dangerSoft: blood[50],
       sample: amber[100],
+      scrim: ink[950],
     },
     text: {
       primary: neutral[900],
@@ -68,6 +70,7 @@ export const darkTheme: Theme = {
       accentSoft: pomegranate[950],
       dangerSoft: blood[950],
       sample: amber[950],
+      scrim: ink[950],
     },
     text: {
       primary: ink[100],

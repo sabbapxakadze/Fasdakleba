@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { LanguageSwitcher } from "@/features/change-language";
 import { ThemeSwitcher } from "@/features/change-theme";
+import { ReminderSetting, TestReminderLink } from "@/features/offer-reminders";
 import { errorText } from "@/shared/api/error-text";
 import { fetchHealth } from "@/shared/api/fetch-health";
 import { getApiUrl } from "@/shared/config/api-url";
@@ -36,12 +37,14 @@ export function SettingsScreen() {
           </Text>
           <ThemeSwitcher />
         </View>
+        <ReminderSetting />
         {__DEV__ ? (
           <View style={styles.group}>
             <Text variant="footnote" tone="muted" accessibilityRole="header">
               {t("settings.developer")}
             </Text>
             <ApiCheck />
+            <TestReminderLink />
             <TextLink
               label={t("settings.openGlyphs")}
               onPress={() => router.push("/glyphs")}

@@ -44,4 +44,5 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
 // Tokens that need no ratio. The hairline only separates rows inside a card; every row is
 // also separated by spacing, and nothing depends on seeing the line. (This is our reading of
 // the WCAG non-text rule, not a quoted rule. Revisit if a hairline ever outlines a control.)
-export const DECORATIVE: ColorPath[] = ["border.hairline"];
+// The scrim only dims the page behind a dialog; nothing is read on it.
+export const DECORATIVE: ColorPath[] = ["border.hairline", "bg.scrim"];

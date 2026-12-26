@@ -5,8 +5,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 
 import { buildCardInfoMap, useBanks } from "@/entities/bank";
 import { useMyCards } from "@/entities/my-cards";
-import { matchedCardInfo, OfferDetail, todayInTbilisi, useOffer } from "@/entities/offer";
-import { useSavedOffers } from "@/entities/saved-offers";
+import { matchedCardInfo, OfferDetail, useOffer } from "@/entities/offer";
+import { useSaveOffer } from "@/features/save-offer";
 import { errorText } from "@/shared/api/error-text";
 import { pickLanguage } from "@/shared/i18n";
 import {
@@ -31,7 +31,7 @@ export function OfferDetailScreen() {
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
   const mine = useMyCards();
   const banks = useBanks();
-  const savedOffers = useSavedOffers(todayInTbilisi(new Date()));
+  const savedOffers = useSaveOffer();
   const result = useOffer(slug ?? "", mine.cards, mine.isLoaded && Boolean(slug));
 
   const cardInfo = useMemo(
@@ -56,6 +56,7 @@ export function OfferDetailScreen() {
 
   return (
     <Screen>
+      {savedOffers.dialog}
       <Stack.Screen
         options={{
           title: t("offer.title"),

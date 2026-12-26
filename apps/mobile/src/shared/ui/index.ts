@@ -4,6 +4,7 @@ export { BookmarkButton } from "./bookmark-button";
 export { CardArt } from "./card-art";
 export { artTier, type CardArtNetwork, type CardArtTier } from "./card-art-tier";
 export { Button } from "./button";
+export { Dialog } from "./dialog";
 export { ErrorBanner } from "./error-banner";
 export { FilterChip } from "./filter-chip";
 export { GroupedList, ListRow } from "./grouped-list";

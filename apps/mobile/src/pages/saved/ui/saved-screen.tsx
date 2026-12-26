@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, View } from "react-native";
 
 import { OfferCard, todayInTbilisi } from "@/entities/offer";
-import { useSavedOffers, visibleSaved } from "@/entities/saved-offers";
+import { visibleSaved } from "@/entities/saved-offers";
+import { useSaveOffer } from "@/features/save-offer";
 import { Screen, space, Text } from "@/shared/ui";
 
 // The offers saved on this phone. Everything here is local: no server call, so it works with no
@@ -12,11 +13,12 @@ export function SavedScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const today = todayInTbilisi(new Date());
-  const saved = useSavedOffers(today);
+  const saved = useSaveOffer();
   const list = visibleSaved(saved.saved, today);
 
   return (
     <Screen>
+      {saved.dialog}
       <FlatList
         data={list}
         keyExtractor={(entry) => entry.offer.slug}

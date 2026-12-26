@@ -4,6 +4,9 @@
 /** A 4-point spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
+/** How strongly the scrim dims the page behind a dialog. */
+export const scrimOpacity = 0.5;
+
 export const radius = { chip: 8, control: 10, card: 12, sheet: 20 } as const;
 
 /** Minimum tap target on iOS, in points (CLAUDE.md design rules). */
