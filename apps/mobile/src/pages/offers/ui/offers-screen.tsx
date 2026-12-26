@@ -11,9 +11,11 @@ import {
   matchedCardInfo,
   normalizeSearch,
   OfferCard,
+  todayInTbilisi,
   useOfferSearch,
   useOffers,
 } from "@/entities/offer";
+import { useSavedOffers } from "@/entities/saved-offers";
 import { errorText } from "@/shared/api/error-text";
 import { MAX_SEARCH_LENGTH } from "@fasdakleba/contracts";
 import { formatDateTime, localized, pickLanguage } from "@/shared/i18n";
@@ -44,6 +46,7 @@ export function OffersScreen() {
   const language = pickLanguage(i18n.language);
   const mine = useMyCards();
   const banks = useBanks();
+  const savedOffers = useSavedOffers(todayInTbilisi(new Date()));
   // Which list to show. Starts on the user's own cards; the switch only appears once cards are
   // chosen (with none, "mine" and "all" are the same list). Not saved: it is a view, not a setting.
   const [scope, setScope] = useState<OffersScope>("mine");
@@ -101,6 +104,9 @@ export function OffersScreen() {
             <OfferCard
               offer={item}
               matchedCards={matchedCardInfo(item, cardBySlug)}
+              saved={savedOffers.isSaved(item.slug)}
+              saveDisabled={savedOffers.isFull && !savedOffers.isSaved(item.slug)}
+              onToggleSave={() => savedOffers.toggle(item)}
               onOpen={() =>
                 router.push({ pathname: "/offer/[slug]", params: { slug: item.slug } })
               }

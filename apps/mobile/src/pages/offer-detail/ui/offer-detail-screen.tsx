@@ -1,14 +1,23 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 
 import { buildCardInfoMap, useBanks } from "@/entities/bank";
 import { useMyCards } from "@/entities/my-cards";
-import { matchedCardInfo, OfferDetail, useOffer } from "@/entities/offer";
+import { matchedCardInfo, OfferDetail, todayInTbilisi, useOffer } from "@/entities/offer";
+import { useSavedOffers } from "@/entities/saved-offers";
 import { errorText } from "@/shared/api/error-text";
 import { pickLanguage } from "@/shared/i18n";
-import { Button, ErrorBanner, Screen, space, Text, useTheme } from "@/shared/ui";
+import {
+  BookmarkButton,
+  Button,
+  ErrorBanner,
+  Screen,
+  space,
+  Text,
+  useTheme,
+} from "@/shared/ui";
 
 // Composes the offer, the user's saved cards and the bank data (only for card names and pictures).
 // States: loading, the offer, "no longer available" (the server said 404, or it ended), and an
@@ -22,6 +31,7 @@ export function OfferDetailScreen() {
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
   const mine = useMyCards();
   const banks = useBanks();
+  const savedOffers = useSavedOffers(todayInTbilisi(new Date()));
   const result = useOffer(slug ?? "", mine.cards, mine.isLoaded && Boolean(slug));
 
   const cardInfo = useMemo(
@@ -29,11 +39,38 @@ export function OfferDetailScreen() {
     [banks.data, language],
   );
 
+  // The bookmark acts on the live offer, or, when the server says it is gone, on the saved copy,
+  // so a saved offer that disappeared can still be removed from the list.
+  const savedCopy = savedOffers.saved.find((entry) => entry.offer.slug === slug)?.offer;
+  const bookmarked = result.offer ?? savedCopy;
+  const isSaved = slug ? savedOffers.isSaved(slug) : false;
+
+  // A fresh answer from the server replaces the saved copy (quietly, only if it changed).
+  const fresh = result.offer && !result.isPlaceholder ? result.offer : undefined;
+  useEffect(() => {
+    if (fresh && isSaved) savedOffers.refresh(fresh);
+    // `savedOffers` is a new object every render, so only the data is listed as a dependency.
+  }, [fresh, isSaved]);
+
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: t("offer.title") }} />
+      <Stack.Screen
+        options={{
+          title: t("offer.title"),
+          headerRight: bookmarked
+            ? () => (
+                <BookmarkButton
+                  saved={isSaved}
+                  disabled={!isSaved && savedOffers.isFull}
+                  label={t(isSaved ? "offers.unsave" : "offers.save")}
+                  onPress={() => savedOffers.toggle(bookmarked)}
+                />
+              )
+            : undefined,
+        }}
+      />
       {result.offer ? (
         <ScrollView contentContainerStyle={styles.content}>
           <OfferDetail

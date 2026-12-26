@@ -61,6 +61,14 @@ export const en = {
     amountGel: "{{amount}} GEL",
     yourCards: "Your cards that fit",
   },
+  saved: {
+    title: "Saved",
+    empty: "Nothing saved yet. Tap the bookmark on an offer to keep it here.",
+    note: "Kept on this phone only. Details may have changed: check the source.",
+    full: "You have {{count}} saved offers, the most that fit. Remove one to save another.",
+    saveFailed: "Could not save on this phone.",
+    count: "Saved offers: {{count}}",
+  },
   offers: {
     title: "Offers",
     loading: "Loading offers...",
@@ -93,6 +101,8 @@ export const en = {
     cachedUpdating: "Last updated {{date}}. Updating...",
     cachedOffline: "No connection. Showing the list from {{date}}.",
     allHint: "All offers. The ones that fit your cards are marked.",
+    save: "Save offer",
+    unsave: "Remove from saved",
     searchLabel: "Search offers",
     searchPlaceholder: "Shop, offer or category",
     searchClear: "Clear search",

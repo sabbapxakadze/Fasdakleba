@@ -5,12 +5,13 @@ import { useTranslation } from "react-i18next";
 import { useFirstRun } from "@/entities/my-cards";
 import { icons, TabBar, useTheme } from "@/shared/ui";
 
-// This folder is the FSD `app` layer, where navigation lives. The three tabs are the routes in
+// This folder is the FSD `app` layer, where navigation lives. The four tabs are the routes in
 // this folder; the TabBar from shared/ui only draws them and reports taps.
-const TAB_KEYS = ["index", "my-cards", "settings"] as const;
+const TAB_KEYS = ["index", "saved", "my-cards", "settings"] as const;
 type TabKey = (typeof TAB_KEYS)[number];
 const TAB_ICONS = {
   index: icons.Percent,
+  saved: icons.Bookmark,
   "my-cards": icons.CreditCard,
   settings: icons.Settings,
 } as const;
@@ -26,6 +27,7 @@ export default function TabsLayout() {
 
   const titles: Record<TabKey, string> = {
     index: t("offers.title"),
+    saved: t("saved.title"),
     "my-cards": t("myCards.title"),
     settings: t("settings.title"),
   };

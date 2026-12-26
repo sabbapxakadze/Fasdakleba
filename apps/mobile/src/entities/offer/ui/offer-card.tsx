@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { formatDate, localized, pickLanguage } from "@/shared/i18n";
 import {
   BenefitChip,
+  BookmarkButton,
   CardArt,
   FanIn,
   Icon,
@@ -49,11 +50,19 @@ export function OfferCard({
   offer,
   matchedCards = [],
   onOpen,
+  saved,
+  onToggleSave,
+  saveDisabled = false,
 }: {
   offer: Offer;
   matchedCards?: MatchedCard[];
   /** Makes the top of the card (the part that says what the offer is) open the detail screen. */
   onOpen?: () => void;
+  /** Whether the offer is saved on this phone. The bookmark shows only with `onToggleSave`. */
+  saved?: boolean;
+  onToggleSave?: () => void;
+  /** True when the saved list is full and this offer is not in it. */
+  saveDisabled?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();
@@ -86,18 +95,30 @@ export function OfferCard({
 
   return (
     <Surface style={styles.card}>
-      {onOpen ? (
-        <PressableScale
-          scaleTo={0.99}
-          accessibilityRole="button"
-          accessibilityLabel={`${title}. ${t("offers.openDetails")}`}
-          onPress={onOpen}
-        >
-          {header}
-        </PressableScale>
-      ) : (
-        header
-      )}
+      <View style={styles.top}>
+        <View style={styles.topMain}>
+          {onOpen ? (
+            <PressableScale
+              scaleTo={0.99}
+              accessibilityRole="button"
+              accessibilityLabel={`${title}. ${t("offers.openDetails")}`}
+              onPress={onOpen}
+            >
+              {header}
+            </PressableScale>
+          ) : (
+            header
+          )}
+        </View>
+        {onToggleSave ? (
+          <BookmarkButton
+            saved={saved ?? false}
+            disabled={saveDisabled}
+            label={t(saved ? "offers.unsave" : "offers.save")}
+            onPress={onToggleSave}
+          />
+        ) : null}
+      </View>
 
       <BenefitChip>{benefitText}</BenefitChip>
 
@@ -151,6 +172,8 @@ export function OfferCard({
 
 const styles = StyleSheet.create({
   card: { gap: space.md },
+  top: { flexDirection: "row", alignItems: "flex-start", gap: space.xs },
+  topMain: { flex: 1 },
   header: { flexDirection: "row", gap: space.md },
   headerText: { flex: 1, gap: space.xs },
   matched: { flexDirection: "row", alignItems: "center", gap: space.sm },

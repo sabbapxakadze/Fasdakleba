@@ -1,5 +1,6 @@
 // The design system: the only place that draws text, buttons and the building blocks of a screen.
 export { BenefitChip } from "./benefit-chip";
+export { BookmarkButton } from "./bookmark-button";
 export { CardArt } from "./card-art";
 export { artTier, type CardArtNetwork, type CardArtTier } from "./card-art-tier";
 export { Button } from "./button";
