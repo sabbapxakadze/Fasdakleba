@@ -4,6 +4,7 @@ import {
   offerDetailQuerySchema,
   offerParamsSchema,
   offerSchema,
+  MAX_SEARCH_LENGTH,
   offersQuerySchema,
 } from "./offers.js";
 
@@ -157,5 +158,27 @@ describe("single offer request", () => {
     expect(offerDetailQuerySchema.safeParse({ cards: "a-card,a-card" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("offers query: q and category", () => {
+  it("trims q and leaves both unset when absent", () => {
+    expect(offersQuerySchema.parse({ q: "  pharm  " }).q).toBe("pharm");
+    const none = offersQuerySchema.parse({});
+    expect(none.q).toBeUndefined();
+    expect(none.category).toBeUndefined();
+  });
+
+  it("refuses an empty, blank or too long q and a bad category slug", () => {
+    expect(offersQuerySchema.safeParse({ q: "" }).success).toBe(false);
+    expect(offersQuerySchema.safeParse({ q: "   " }).success).toBe(false);
+    expect(
+      offersQuerySchema.safeParse({ q: "x".repeat(MAX_SEARCH_LENGTH) }).success,
+    ).toBe(true);
+    expect(
+      offersQuerySchema.safeParse({ q: "x".repeat(MAX_SEARCH_LENGTH + 1) }).success,
+    ).toBe(false);
+    expect(offersQuerySchema.safeParse({ category: "Bad Slug" }).success).toBe(false);
+    expect(offersQuerySchema.parse({ category: "pharmacy" }).category).toBe("pharmacy");
   });
 });

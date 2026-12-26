@@ -2,19 +2,30 @@ import type { OffersScope } from "@fasdakleba/contracts";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from "react-native";
 
 import { buildCardInfoMap, useBanks } from "@/entities/bank";
+import { useCategories } from "@/entities/category";
 import { useMyCards } from "@/entities/my-cards";
-import { matchedCardInfo, OfferCard, useOffers } from "@/entities/offer";
+import {
+  matchedCardInfo,
+  normalizeSearch,
+  OfferCard,
+  useOfferSearch,
+  useOffers,
+} from "@/entities/offer";
 import { errorText } from "@/shared/api/error-text";
-import { formatDateTime, pickLanguage } from "@/shared/i18n";
+import { MAX_SEARCH_LENGTH } from "@fasdakleba/contracts";
+import { formatDateTime, localized, pickLanguage } from "@/shared/i18n";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import {
   Button,
   ErrorBanner,
+  FilterChip,
   Icon,
   icons,
   Screen,
+  SearchField,
   SegmentedControl,
   space,
   Surface,
@@ -37,7 +48,30 @@ export function OffersScreen() {
   // chosen (with none, "mine" and "all" are the same list). Not saved: it is a view, not a setting.
   const [scope, setScope] = useState<OffersScope>("mine");
   const offers = useOffers(mine.cards, scope, mine.isLoaded);
+
+  // Search and category. The text is sent only after typing pauses (300 ms); the field itself
+  // always shows what was typed. While either is set, the list comes from the search call.
+  const [text, setText] = useState("");
+  const [category, setCategory] = useState<string | undefined>(undefined);
+  const query = useDebouncedValue(normalizeSearch(text), 300);
+  const filtering = query !== undefined || category !== undefined;
+  const search = useOfferSearch(
+    mine.cards,
+    scope,
+    { q: query, category },
+    mine.isLoaded && filtering,
+  );
+  const categories = useCategories();
+  const clearFilters = () => {
+    setText("");
+    setCategory(undefined);
+  };
+
+  // Without a search the list keeps its saved copy; with one it is the live search answer.
+  // `data` (the full list) gates the first load; `shown` is what the list draws. While the very
+  // first search answer is on its way `shown` is empty: the full list must never pass as results.
   const { data, status } = offers;
+  const shown = filtering ? search.data : data;
 
   const cardBySlug = useMemo(
     () => buildCardInfoMap(banks.data?.banks ?? [], language),
@@ -60,7 +94,8 @@ export function OffersScreen() {
         </View>
       ) : (
         <FlatList
-          data={data.offers}
+          data={shown?.offers ?? []}
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(offer) => offer.slug}
           renderItem={({ item }) => (
             <OfferCard
@@ -74,6 +109,38 @@ export function OffersScreen() {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View style={styles.header}>
+              <SearchField
+                value={text}
+                onChangeText={setText}
+                placeholder={t("offers.searchPlaceholder")}
+                accessibilityLabel={t("offers.searchLabel")}
+                clearLabel={t("offers.searchClear")}
+                maxLength={MAX_SEARCH_LENGTH}
+              />
+              {categories.data && categories.data.categories.length > 0 ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  accessibilityRole="radiogroup"
+                  accessibilityLabel={t("offers.categoryLabel")}
+                  contentContainerStyle={styles.chips}
+                >
+                  <FilterChip
+                    label={t("offers.categoryAll")}
+                    selected={category === undefined}
+                    onPress={() => setCategory(undefined)}
+                  />
+                  {categories.data.categories.map((item) => (
+                    <FilterChip
+                      key={item.slug}
+                      label={localized(item.nameKa, item.nameEn, language)}
+                      selected={category === item.slug}
+                      onPress={() => setCategory(item.slug)}
+                    />
+                  ))}
+                </ScrollView>
+              ) : null}
               {/* The list is not fresh: say how old it is. Never hidden (ADR 0005). */}
               {offers.updatedAt && (status === "updating" || status === "offline") ? (
                 <Surface style={styles.notice}>
@@ -100,7 +167,7 @@ export function OffersScreen() {
               ) : null}
               {mine.cards.length === 0 ? (
                 <>
-                  <Text tone="muted">{t("offers.hintAll")}</Text>
+                  {filtering ? null : <Text tone="muted">{t("offers.hintAll")}</Text>}
                   <TextLink
                     label={t("offers.chooseCards")}
                     onPress={() => router.push("/my-cards")}
@@ -118,9 +185,13 @@ export function OffersScreen() {
                     ]}
                   />
                   <Text weight="semibold">
-                    {scope === "mine"
-                      ? t("offers.yourCards", { count: data.total })
-                      : t("offers.allHint")}
+                    {filtering
+                      ? shown
+                        ? t("offers.searchFound", { count: shown.total })
+                        : null
+                      : scope === "mine"
+                        ? t("offers.yourCards", { count: data.total })
+                        : t("offers.allHint")}
                   </Text>
                   <TextLink
                     label={t("offers.changeCards")}
@@ -128,17 +199,49 @@ export function OffersScreen() {
                   />
                 </>
               )}
-              <Text variant="caption" tone="muted">
-                {t("offers.showing", { shown: data.offers.length, total: data.total })}
-              </Text>
+              {shown && !filtering ? (
+                <Text variant="caption" tone="muted">
+                  {t("offers.showing", {
+                    shown: shown.offers.length,
+                    total: shown.total,
+                  })}
+                </Text>
+              ) : null}
             </View>
           }
           ListEmptyComponent={
-            <Text tone="muted">
-              {mine.cards.length === 0 || scope === "all"
-                ? t("offers.empty")
-                : t("offers.emptyForCards")}
-            </Text>
+            filtering ? (
+              search.data ? (
+                <View style={styles.emptySearch}>
+                  <Text tone="muted">
+                    {mine.cards.length > 0 && scope === "mine"
+                      ? t("offers.searchEmptyMine")
+                      : t("offers.searchEmpty")}
+                  </Text>
+                  <TextLink label={t("offers.searchClearAll")} onPress={clearFilters} />
+                </View>
+              ) : search.isError ? (
+                <ErrorBanner
+                  message={t("offers.searchError", {
+                    message: errorText(t, search.error),
+                  })}
+                  retry={{
+                    label: t("offers.retry"),
+                    onPress: () => void search.refetch(),
+                  }}
+                />
+              ) : (
+                <View style={styles.emptySearch}>
+                  <ActivityIndicator color={theme.color.accent} />
+                </View>
+              )
+            ) : (
+              <Text tone="muted">
+                {mine.cards.length === 0 || scope === "all"
+                  ? t("offers.empty")
+                  : t("offers.emptyForCards")}
+              </Text>
+            )
           }
         />
       )}
@@ -156,6 +259,8 @@ const styles = StyleSheet.create({
   },
   list: { padding: space.lg, gap: space.md },
   header: { gap: space.sm, paddingBottom: space.xs },
+  chips: { gap: space.sm },
+  emptySearch: { gap: space.md, alignItems: "flex-start" },
   notice: { gap: space.sm, padding: space.md },
   noticeRow: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   noticeText: { flex: 1 },

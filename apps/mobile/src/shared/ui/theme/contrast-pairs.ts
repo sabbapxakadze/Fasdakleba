@@ -19,6 +19,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { name: "muted text on page", fg: "text.muted", bg: "bg.page", min: 4.5 },
   { name: "muted text on card", fg: "text.muted", bg: "bg.surface", min: 4.5 },
   { name: "muted text on bar (tab label)", fg: "text.muted", bg: "bg.bar", min: 4.5 },
+  { name: "typed text in search field", fg: "text.primary", bg: "bg.fill", min: 4.5 },
   { name: "muted text on segment track", fg: "text.muted", bg: "bg.fill", min: 4.5 },
   { name: "accent text on page", fg: "text.accent", bg: "bg.page", min: 4.5 },
   { name: "accent text on card", fg: "text.accent", bg: "bg.surface", min: 4.5 },

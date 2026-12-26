@@ -11,6 +11,7 @@ import {
   Button,
   CardArt,
   ErrorBanner,
+  FilterChip,
   FanIn,
   GroupedList,
   Icon,
@@ -18,6 +19,7 @@ import {
   icons,
   ListRow,
   SampleTag,
+  SearchField,
   SegmentedControl,
   space,
   Surface,
@@ -168,6 +170,34 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+// Sample text only; the real labels come from the translation files on the Offers screen.
+function SearchSample() {
+  const [text, setText] = useState("");
+  const [picked, setPicked] = useState<string | null>(null);
+  return (
+    <>
+      <SearchField
+        value={text}
+        onChangeText={setText}
+        placeholder="Shop, offer or category"
+        accessibilityLabel="Search offers"
+        clearLabel="Clear search"
+        maxLength={60}
+      />
+      <View accessibilityRole="radiogroup" style={styles.chipRow}>
+        {["All", "Pharmacy", "Fuel"].map((label) => (
+          <FilterChip
+            key={label}
+            label={label}
+            selected={(picked ?? "All") === label}
+            onPress={() => setPicked(label === "All" ? null : label)}
+          />
+        ))}
+      </View>
+    </>
+  );
+}
+
 export function DesignSystemScreen() {
   const { theme, name, preference, setPreference } = useTheme();
   const { i18n } = useTranslation();
@@ -237,6 +267,10 @@ export function DesignSystemScreen() {
           onChange={setScope}
           accessibilityLabel="Which offers to show"
         />
+      </Section>
+
+      <Section title="Search field and filter chips">
+        <SearchSample />
       </Section>
 
       <Section title="Benefit chip and sample tag">
@@ -409,6 +443,7 @@ export function DesignSystemScreen() {
 }
 
 const styles = StyleSheet.create({
+  chipRow: { flexDirection: "row", gap: space.sm, flexWrap: "wrap" },
   container: { padding: space.lg, gap: space.xl },
   section: { gap: space.md },
   stack: { gap: space.xs },

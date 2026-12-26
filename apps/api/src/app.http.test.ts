@@ -436,3 +436,100 @@ describe("GET /api/v1/offers/:slug", () => {
     expect(badCards.status).toBe(400);
   });
 });
+
+// Why these tests exist: search and category are new ways to narrow the list, so each rule is
+// proved on its own against the real database: what matches, what must NOT match (LIKE
+// wildcards, expired and unpermitted offers), and what the contract refuses.
+describe("GET /api/v1/offers with q and category", () => {
+  /** Two categories, two shops, three offers; names are plain so wildcard tests stay exact. */
+  async function seedSearchData() {
+    const bankId = await addBank(db, "search-bank");
+    const food = await addCategory(db, "cat-food");
+    const health = await addCategory(db, "cat-health");
+    const market = await addMerchant(db, food, "green-market");
+    const drugs = await addMerchant(db, health, "blue-pharmacy");
+    await addOffer(db, bankId, market, { slug: "o-market", titleEn: "abc deal" });
+    await addOffer(db, bankId, market, { slug: "o-market-2", titleEn: "a_c deal" });
+    await addOffer(db, bankId, drugs, { slug: "o-drugs", titleEn: "50% off" });
+    return { bankId, food, health, market, drugs };
+  }
+  const slugsOf = (res: { body: { offers: { slug: string }[] } }) =>
+    res.body.offers.map((o) => o.slug).sort();
+  const search = (qs: string) => request(offersApp).get(`/api/v1/offers?scope=all&${qs}`);
+
+  it("finds offers by merchant name, ignoring letter case, in either language", async () => {
+    await seedSearchData();
+    expect(slugsOf(await search("q=GREEN"))).toEqual(["o-market", "o-market-2"]);
+    expect(slugsOf(await search("q=ka-blue"))).toEqual(["o-drugs"]);
+  });
+
+  it("finds offers by their title and by their category name", async () => {
+    await seedSearchData();
+    expect(slugsOf(await search("q=abc"))).toEqual(["o-market"]);
+    expect(slugsOf(await search("q=cat-health"))).toEqual(["o-drugs"]);
+  });
+
+  it("treats % and _ as plain characters, not as wildcards", async () => {
+    await seedSearchData();
+    expect(slugsOf(await search("q=%25"))).toEqual(["o-drugs"]);
+    expect(slugsOf(await search("q=a_c"))).toEqual(["o-market-2"]);
+  });
+
+  it("is not changed by quotes or SQL in the search text, and returns an empty list", async () => {
+    await seedSearchData();
+    const res = await search(`q=${encodeURIComponent("' or 1=1 --")}`);
+    expect(res.status).toBe(200);
+    expect(res.body.offers).toEqual([]);
+    expect(res.body.total).toBe(0);
+  });
+
+  it("filters by category, an unknown category gives nothing, and it combines with q", async () => {
+    await seedSearchData();
+    expect(slugsOf(await search("category=cat-food"))).toEqual([
+      "o-market",
+      "o-market-2",
+    ]);
+    expect(slugsOf(await search("category=no-such-category"))).toEqual([]);
+    expect(slugsOf(await search("category=cat-food&q=abc"))).toEqual(["o-market"]);
+    expect(slugsOf(await search("category=cat-health&q=abc"))).toEqual([]);
+  });
+
+  it("counts only the matches in total, so paging stays right", async () => {
+    await seedSearchData();
+    const res = await search("q=deal&limit=1");
+    expect(res.body.offers).toHaveLength(1);
+    expect(res.body.total).toBe(2);
+  });
+
+  it("never finds an expired or an unpermitted offer", async () => {
+    const { market } = await seedSearchData();
+    const realBank = await addBank(db, "real-bank", { dataPermission: "asked" });
+    await addOffer(db, realBank, market, {
+      slug: "o-real",
+      titleEn: "hidden-real",
+      isSample: false,
+    });
+    const bank = await addBank(db, "other-bank");
+    await addOffer(db, bank, market, {
+      slug: "o-old",
+      titleEn: "hidden-old",
+      validTo: "2030-06-14",
+    });
+    expect(slugsOf(await search("q=hidden"))).toEqual([]);
+  });
+
+  it("answers 400 for empty, too long or malformed input, and echoes nothing", async () => {
+    for (const qs of [
+      "q=",
+      "q=%20%20",
+      `q=${"x".repeat(61)}`,
+      "category=Bad%20Slug%27--",
+    ]) {
+      const res = await search(qs);
+      expect(res.status, qs).toBe(400);
+      expect(res.body.error.code).toBe("bad_request");
+      expect(JSON.stringify(res.body)).not.toContain("xxxxxxxx");
+      expect(JSON.stringify(res.body)).not.toContain("Bad Slug");
+    }
+  });
+});

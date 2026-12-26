@@ -8,12 +8,21 @@ import {
   offerEligibility,
   offers,
 } from "../../db/schema.js";
-import { isCurrent, isPermitted, matchesAnyCard } from "./offer-conditions.js";
+import {
+  inCategory,
+  isCurrent,
+  isPermitted,
+  matchesAnyCard,
+  matchesSearch,
+} from "./offer-conditions.js";
 
 /** What narrows the list of offers. `cardIds` is omitted for "all offers", never empty. */
 export interface OfferFilter {
   today: string;
   cardIds?: string[];
+  /** Search text (already trimmed and length-checked by the contract). */
+  search?: string;
+  categorySlug?: string;
 }
 
 function whereFor(filter: OfferFilter): SQL | undefined {
@@ -21,6 +30,8 @@ function whereFor(filter: OfferFilter): SQL | undefined {
     isPermitted(),
     isCurrent(filter.today),
     filter.cardIds ? matchesAnyCard(filter.cardIds) : undefined,
+    filter.search ? matchesSearch(filter.search) : undefined,
+    filter.categorySlug ? inCategory(filter.categorySlug) : undefined,
   );
 }
 

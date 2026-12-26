@@ -132,6 +132,8 @@ export function createOffersService(repository: OffersRepository, clock: () => D
       const filter = {
         today,
         cardIds: query.scope !== "all" ? cards?.map((card) => card.id) : undefined,
+        search: query.q,
+        categorySlug: query.category,
       };
       const [rows, total] = await Promise.all([
         repository.findOfferPage(filter, { limit, offset }),

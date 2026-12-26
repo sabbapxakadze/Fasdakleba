@@ -93,6 +93,16 @@ export const en = {
     cachedUpdating: "Last updated {{date}}. Updating...",
     cachedOffline: "No connection. Showing the list from {{date}}.",
     allHint: "All offers. The ones that fit your cards are marked.",
+    searchLabel: "Search offers",
+    searchPlaceholder: "Shop, offer or category",
+    searchClear: "Clear search",
+    categoryLabel: "Category",
+    categoryAll: "All",
+    searchFound: "Found: {{count}}",
+    searchEmpty: "Nothing found. Try another word or another category.",
+    searchEmptyMine: "Nothing found among the offers for your cards. Try All offers.",
+    searchClearAll: "Clear search and category",
+    searchError: "Could not search. {{message}}",
   },
 } as const;
 

@@ -87,6 +87,8 @@ export const offersScopeSchema = z.enum(["mine", "all"]);
 export type OffersScope = z.infer<typeof offersScopeSchema>;
 
 export const MAX_CARDS_PER_REQUEST = 50;
+/** Longest search text accepted. A shop or offer name is short; a long text is never a real search. */
+export const MAX_SEARCH_LENGTH = 60;
 export const DEFAULT_PAGE_SIZE = 50;
 export const MAX_PAGE_SIZE = 100;
 
@@ -112,6 +114,16 @@ const cardsParamSchema = z
       ),
   );
 
+/** A parsed offers query: defaults filled in; `q` and `category` stay optional. */
+export interface OffersQueryResolved {
+  cards: string[] | undefined;
+  q?: string | undefined;
+  category?: string | undefined;
+  scope: OffersScope;
+  limit: number;
+  offset: number;
+}
+
 /**
  * The query string of GET /api/v1/offers. `cards` is a comma-separated list of card product
  * slugs, for example `?cards=sample-bank-1-sample-basic,sample-bank-2-sample-gold`.
@@ -122,11 +134,18 @@ export const offersQuerySchema = z
   .object({
     cards: cardsParamSchema.optional(),
     scope: offersScopeSchema.optional(),
+    // Search text: matched (any letter case) against the merchant, the offer title and the
+    // category name, in Georgian and English. Trimmed; empty or too long is a 400.
+    q: z.string().trim().min(1).max(MAX_SEARCH_LENGTH).optional(),
+    // A category slug from GET /categories.
+    category: slugSchema.optional(),
     limit: wholeNumber(1, MAX_PAGE_SIZE).optional(),
     offset: wholeNumber(0, 1_000_000).optional(),
   })
-  .transform((query) => ({
+  .transform((query): OffersQueryResolved => ({
     cards: query.cards,
+    q: query.q,
+    category: query.category,
     scope: query.scope ?? ("mine" as const),
     limit: query.limit ?? DEFAULT_PAGE_SIZE,
     offset: query.offset ?? 0,

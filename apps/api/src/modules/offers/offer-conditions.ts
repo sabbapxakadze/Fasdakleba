@@ -1,5 +1,12 @@
 import { gte, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
-import { banks, cardProducts, offerEligibility, offers } from "../../db/schema.js";
+import {
+  banks,
+  cardProducts,
+  categories,
+  merchants,
+  offerEligibility,
+  offers,
+} from "../../db/schema.js";
 
 /**
  * The rules that decide which offers may be shown, written as SQL conditions so the DATABASE
@@ -31,6 +38,49 @@ export function isPermitted(): SQL {
  */
 export function isCurrent(today: string): SQL {
   return sql`(${or(isNull(offers.validTo), gte(offers.validTo, today))} and ${or(isNull(offers.validFrom), lte(offers.validFrom, today))})`;
+}
+
+/**
+ * Escapes the characters that mean something inside LIKE (`\`, `%`, `_`), so a search for "50%"
+ * looks for the text "50%" and `%` or `_` cannot be used to match everything. The text itself
+ * always travels as a bound parameter, never glued into the SQL.
+ */
+export function likePattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
+/**
+ * The offer's title, its merchant's name or its category's name contains `text`, ignoring
+ * letter case, in either language. Subqueries (`exists`) keep the list and the count on the same
+ * joins. Plain `ilike`, no extension, so any Postgres host can run it.
+ */
+export function matchesSearch(text: string): SQL {
+  const pattern = likePattern(text);
+  return sql`(
+    ${offers.titleKa} ilike ${pattern}
+    or ${offers.titleEn} ilike ${pattern}
+    or exists (
+      select 1 from ${merchants}
+      left join ${categories} on ${categories.id} = ${merchants.categoryId}
+      where ${merchants.id} = ${offers.merchantId}
+      and (
+        ${merchants.nameKa} ilike ${pattern}
+        or ${merchants.nameEn} ilike ${pattern}
+        or ${categories.nameKa} ilike ${pattern}
+        or ${categories.nameEn} ilike ${pattern}
+      )
+    )
+  )`;
+}
+
+/** The offer's merchant is in the category with this slug. An unknown slug matches nothing. */
+export function inCategory(categorySlug: string): SQL {
+  return sql`exists (
+    select 1 from ${merchants}
+    inner join ${categories} on ${categories.id} = ${merchants.categoryId}
+    where ${merchants.id} = ${offers.merchantId}
+    and ${categories.slug} = ${categorySlug}
+  )`;
 }
 
 /**

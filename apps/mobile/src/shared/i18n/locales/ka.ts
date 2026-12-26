@@ -95,5 +95,16 @@ export const ka: Translation<typeof en> = {
     cachedUpdating: "ბოლო განახლება: {{date}}. ახლდება...",
     cachedOffline: "კავშირი არ არის. ნაჩვენებია სია: {{date}}.",
     allHint: "ყველა შეთავაზება. თქვენს ბარათებზე მოქმედი აღნიშნულია.",
+    searchLabel: "შეთავაზებების ძიება",
+    searchPlaceholder: "მაღაზია, შეთავაზება ან კატეგორია",
+    searchClear: "ძიების გასუფთავება",
+    categoryLabel: "კატეგორია",
+    categoryAll: "ყველა",
+    searchFound: "ნაპოვნია: {{count}}",
+    searchEmpty: "ვერაფერი მოიძებნა. სცადეთ სხვა სიტყვა ან სხვა კატეგორია.",
+    searchEmptyMine:
+      "თქვენი ბარათების შეთავაზებებში ვერაფერი მოიძებნა. სცადეთ „ყველა შეთავაზება“.",
+    searchClearAll: "ძიების და კატეგორიის გასუფთავება",
+    searchError: "ძიება ვერ მოხერხდა. {{message}}",
   },
 };
