@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 
 import { ReminderEffects } from "@/features/offer-reminders";
+import { CrashScreen } from "@/pages/crash";
 import { applySavedLanguage } from "@/shared/i18n"; // importing it also starts translations
 import { useAppFonts } from "@/shared/ui/fonts/use-app-fonts";
 import {
@@ -20,6 +21,16 @@ void SplashScreen.preventAutoHideAsync();
 
 // One cache for the whole app. Created once at module level so it survives re-renders.
 const queryClient = new QueryClient();
+
+// expo-router shows this instead of a blank or broken screen when something fails while drawing.
+// It may run before the providers above exist, so it brings its own theme provider.
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <ThemeProvider initialPreference="system">
+      <CrashScreen retry={retry} />
+    </ThemeProvider>
+  );
+}
 
 export default function RootLayout() {
   const [languageReady, setLanguageReady] = useState(false);

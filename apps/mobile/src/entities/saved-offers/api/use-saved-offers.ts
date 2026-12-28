@@ -61,8 +61,12 @@ export function useSavedOffers(today: string) {
     isSaved: (slug: string) => isSavedSlug(list, slug),
     /** The list is at its limit: a new offer cannot be saved until one is removed. */
     isFull: isFull(list),
-    toggle: (offer: Offer) => toggle.mutate(offer),
+    /** `onSaved` runs only after the change was written to the phone (not if it was undone). */
+    toggle: (offer: Offer, onSaved?: () => void) =>
+      toggle.mutate(offer, onSaved ? { onSuccess: onSaved } : undefined),
     refresh: (offer: Offer) => refresh.mutate(offer),
     saveFailed: toggle.isError,
+    /** Closes the "could not save" state after the user has seen it. */
+    clearSaveFailed: () => toggle.reset(),
   };
 }

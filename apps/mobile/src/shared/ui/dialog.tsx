@@ -14,8 +14,9 @@ type Props = {
   message: string;
   /** The answer we hope for (solid button). */
   primary: Action;
-  /** The other answer (quiet button). Also what the Android back button does. */
-  secondary: Action;
+  /** The other answer (quiet button). Also what the Android back button does. Omit for a plain
+   *  notice with one button. */
+  secondary?: Action;
 };
 
 /**
@@ -30,7 +31,7 @@ export function Dialog({ visible, title, message, primary, secondary }: Props) {
       visible={visible}
       transparent
       animationType="none"
-      onRequestClose={secondary.onPress}
+      onRequestClose={(secondary ?? primary).onPress}
     >
       <View style={styles.centre} accessibilityViewIsModal aria-modal>
         <View
@@ -48,11 +49,13 @@ export function Dialog({ visible, title, message, primary, secondary }: Props) {
             <Text tone="muted">{message}</Text>
             <View style={styles.buttons}>
               <Button label={primary.label} onPress={primary.onPress} />
-              <Button
-                kind="secondary"
-                label={secondary.label}
-                onPress={secondary.onPress}
-              />
+              {secondary ? (
+                <Button
+                  kind="secondary"
+                  label={secondary.label}
+                  onPress={secondary.onPress}
+                />
+              ) : null}
             </View>
           </Surface>
         </Enter>

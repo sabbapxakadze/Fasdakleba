@@ -23,6 +23,17 @@ export const en = {
     invalid: "The server sent data the app does not understand.",
     unknown: "Something went wrong.",
   },
+  common: { ok: "OK" },
+  notFound: {
+    title: "This page does not exist",
+    body: "The link may be old or mistyped. Your saved offers and cards are not affected.",
+    home: "Go to offers",
+  },
+  crash: {
+    title: "Something went wrong",
+    body: "The app could not show this screen. Try again. If it keeps happening, close the app and open it again.",
+    retry: "Try again",
+  },
   welcome: {
     title: "Welcome",
     intro:
@@ -84,7 +95,9 @@ export const en = {
     empty: "Nothing saved yet. Tap the bookmark on an offer to keep it here.",
     note: "Kept on this phone only. Details may have changed: check the source.",
     full: "You have {{count}} saved offers, the most that fit. Remove one to save another.",
-    saveFailed: "Could not save on this phone.",
+    notSavedTitle: "Not saved",
+    notSavedBody:
+      "The app could not write to this phone's storage, so your last change was undone. Please try again.",
     count: "Saved offers: {{count}}",
   },
   offers: {

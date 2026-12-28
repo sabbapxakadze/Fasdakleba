@@ -26,36 +26,44 @@ export function useSaveOffer() {
 
   function toggle(offer: Offer) {
     const wasSaved = saved.isSaved(offer.slug);
-    saved.toggle(offer);
     const worthAsking =
       !wasSaved &&
       reminderScheduler.supported &&
       reminders.isLoaded &&
       !reminders.prefs.asked &&
       reminderTime(offer.endsOn, new Date()) !== null;
-    if (worthAsking) setAsking(true);
+    // Ask only once the offer is really saved: after a failed save there is nothing to remind about.
+    saved.toggle(offer, worthAsking ? () => setAsking(true) : undefined);
   }
 
   const dialog = (
-    <Dialog
-      visible={asking}
-      title={t("reminder.askTitle")}
-      message={t("reminder.askBody")}
-      primary={{
-        label: t("reminder.askYes"),
-        onPress: () => {
-          setAsking(false);
-          void reminders.enable();
-        },
-      }}
-      secondary={{
-        label: t("reminder.askNo"),
-        onPress: () => {
-          setAsking(false);
-          void reminders.disable();
-        },
-      }}
-    />
+    <>
+      <Dialog
+        visible={asking}
+        title={t("reminder.askTitle")}
+        message={t("reminder.askBody")}
+        primary={{
+          label: t("reminder.askYes"),
+          onPress: () => {
+            setAsking(false);
+            void reminders.enable();
+          },
+        }}
+        secondary={{
+          label: t("reminder.askNo"),
+          onPress: () => {
+            setAsking(false);
+            void reminders.disable();
+          },
+        }}
+      />
+      <Dialog
+        visible={saved.saveFailed}
+        title={t("saved.notSavedTitle")}
+        message={t("saved.notSavedBody")}
+        primary={{ label: t("common.ok"), onPress: saved.clearSaveFailed }}
+      />
+    </>
   );
 
   return {

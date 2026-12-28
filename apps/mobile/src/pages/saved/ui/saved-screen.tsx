@@ -48,11 +48,6 @@ export function SavedScreen() {
                   {t("saved.full", { count: list.length })}
                 </Text>
               ) : null}
-              {saved.saveFailed ? (
-                <Text variant="footnote" tone="danger">
-                  {t("saved.saveFailed")}
-                </Text>
-              ) : null}
             </View>
           ) : undefined
         }
