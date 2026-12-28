@@ -73,3 +73,7 @@ New-NetFirewallRule -DisplayName "Fasdakleba API dev (4000)" -Direction Inbound 
 Remove it when you stop working: `Remove-NetFirewallRule -DisplayName "Fasdakleba API dev (4000)"`. Also set `HOST=127.0.0.1` again. 5. Postgres should not listen on the network. In `C:\Program Files\PostgreSQL\16\data\postgresql.conf` set `listen_addresses = 'localhost'`, then `Restart-Service postgresql-x64-16` (administrator). 6. Start the API (`pnpm --filter @fasdakleba/api dev`), then Expo. The home screen shows `API: reachable` when it works.
 
 If the phone says "failed": a timeout points to the firewall or a different network; a "network request failed" message may mean iOS blocks plain `http` (not seen so far).
+
+## 7. End-to-end tests (optional)
+
+`pnpm test:e2e` drives the web build of the app in Chromium with Playwright. Needs Postgres running. Once: `npx playwright install chromium` (about 140 MB). Each run reseeds the sample rows of the dev database, starts the Expo web preview on port 8091 and uses the API on port 4000 (started if it is not already running). It does not test the iPhone.
